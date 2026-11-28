@@ -13,11 +13,13 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class RoomService {
 
-    @Autowired
     private RoomRepository roomRepository;
-
-    @Autowired
     private RoomMapper roomMapper;
+
+    public RoomService(RoomRepository roomRepository, RoomMapper roomMapper) {
+        this.roomRepository = roomRepository;
+        this.roomMapper = roomMapper;
+    }
 
     public List<RoomResponse> getAllRooms() {
         return roomRepository.findAll()

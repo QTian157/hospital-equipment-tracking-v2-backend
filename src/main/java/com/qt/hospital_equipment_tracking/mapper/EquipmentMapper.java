@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 @Component
 public class EquipmentMapper {
-    public EquipmentListResponse toListResponse(Equipment equipment){
+    public EquipmentListResponse toResponse(Equipment equipment){
         Room currentRoom = equipment.getCurrentRoom();
 
         Person assignedPerson = equipment.getAssignedPerson();
@@ -61,7 +61,7 @@ public class EquipmentMapper {
             Equipment equipment,
             LocalDateTime nextScheduledAt) {
 
-        EquipmentListResponse listResponse = toListResponse(equipment);
+        EquipmentListResponse listResponse = toResponse(equipment);
 
         Room currentRoom = equipment.getCurrentRoom();
 
