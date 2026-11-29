@@ -2,6 +2,7 @@ package com.qt.hospital_equipment_tracking.service;
 
 import com.qt.hospital_equipment_tracking.dto.request.CreateEquipmentRequest;
 import com.qt.hospital_equipment_tracking.dto.request.EquipmentSearchRequest;
+import com.qt.hospital_equipment_tracking.dto.request.UpdateEquipmentRequest;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentDetailResponse;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentListResponse;
 import com.qt.hospital_equipment_tracking.dto.response.PageResponse;
@@ -260,6 +261,36 @@ public class EquipmentService {
 
         return Sort.by(direction, sortBy)
                 .and(Sort.by("id"));
+    }
+
+    @Transactional
+    public EquipmentDetailResponse updateEquipment(Long id, UpdateEquipmentRequest request) {
+
+        // 1. Find existing equipment
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        // 2. Check duplicate asset tag
+        if (equipmentRepository.existsByAssetTagAndIdNot(request.getAssetTag(), id)) {
+            throw new DuplicateResourceException("Asset tag already exists: " + request.getAssetTag());
+        }
+
+        // 3. Check duplicate serial number
+        if (equipmentRepository.existsBySerialNumberAndIdNot(request.getSerialNumber(), id)) {
+            throw new DuplicateResourceException("Serial number already exists: " + request.getSerialNumber());
+        }
+
+        // 4. Update basic information
+        equipment.setName(request.getName());
+        equipment.setAssetTag(request.getAssetTag());
+        equipment.setSerialNumber(request.getSerialNumber());
+        equipment.setType(request.getType());
+        equipment.setCategory(request.getCategory());
+
+        // 5. Save equipment
+        equipmentRepository.save(equipment);
+
+        // 6. Return updated equipment details
+        return getEquipmentById(id);
     }
 
 }

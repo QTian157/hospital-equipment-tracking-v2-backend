@@ -27,4 +27,8 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long>, Jpa
 
     List<Equipment> findByRepairStatus(RepairStatus repairStatus);
 
+    boolean existsByAssetTagAndIdNot(String assetTag, Long id);
+
+    boolean existsBySerialNumberAndIdNot(String serialNumber, Long id);
+
 }
