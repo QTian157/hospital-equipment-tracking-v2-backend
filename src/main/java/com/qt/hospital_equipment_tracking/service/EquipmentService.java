@@ -5,6 +5,7 @@ import com.qt.hospital_equipment_tracking.dto.request.EquipmentSearchRequest;
 import com.qt.hospital_equipment_tracking.dto.request.UpdateEquipmentRequest;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentDetailResponse;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentListResponse;
+import com.qt.hospital_equipment_tracking.dto.response.EquipmentSummaryResponse;
 import com.qt.hospital_equipment_tracking.dto.response.PageResponse;
 import com.qt.hospital_equipment_tracking.exception.BadRequestException;
 import com.qt.hospital_equipment_tracking.exception.DuplicateResourceException;
@@ -292,5 +293,24 @@ public class EquipmentService {
         // 6. Return updated equipment details
         return getEquipmentById(id);
     }
+
+    public EquipmentSummaryResponse getEquipmentSummary(){
+        long total = equipmentRepository.count();
+
+        long available = equipmentRepository.count(
+                EquipmentSpecification.hasAvailability(EquipmentAvailability.AVAILABLE)
+        );
+
+        long inUse = equipmentRepository.count(
+                EquipmentSpecification.hasAvailability(EquipmentAvailability.IN_USE)
+        );
+
+        long unavailable = equipmentRepository.count(
+                EquipmentSpecification.hasAvailability(EquipmentAvailability.UNAVAILABLE)
+        );
+
+        return new EquipmentSummaryResponse(total, available, inUse, unavailable);
+    }
+
 
 }
