@@ -1,22 +1,32 @@
 package com.qt.hospital_equipment_tracking.service;
 
 import com.qt.hospital_equipment_tracking.dto.request.CreateEquipmentRequest;
+import com.qt.hospital_equipment_tracking.dto.request.EquipmentSearchRequest;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentDetailResponse;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentListResponse;
+import com.qt.hospital_equipment_tracking.dto.response.PageResponse;
+import com.qt.hospital_equipment_tracking.exception.BadRequestException;
 import com.qt.hospital_equipment_tracking.exception.DuplicateResourceException;
 import com.qt.hospital_equipment_tracking.exception.ResourceNotFoundException;
 import com.qt.hospital_equipment_tracking.mapper.EquipmentMapper;
 import com.qt.hospital_equipment_tracking.model.*;
 import com.qt.hospital_equipment_tracking.model.enums.*;
 import com.qt.hospital_equipment_tracking.repository.*;
+import com.qt.hospital_equipment_tracking.repository.specification.EquipmentSpecification;
 import com.qt.hospital_equipment_tracking.service.support.CurrentUserProvider;
 import com.qt.hospital_equipment_tracking.service.support.EntityLookup;
 import com.qt.hospital_equipment_tracking.service.support.EquipmentHistoryRecorder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -118,6 +128,138 @@ public class EquipmentService {
         }
         // 9. Return response
         return equipmentMapper.toDetailResponse(savedEquipment, nextScheduledAt);
-
     }
+
+    public PageResponse<EquipmentListResponse> searchEquipment(
+            EquipmentSearchRequest request) {
+
+        // 1. Initialize specification
+        Specification<Equipment> specification =
+                (root, query, criteriaBuilder) ->
+                        criteriaBuilder.conjunction();
+
+        // 2. Combine optional filters
+        if (request.getKeyword() != null
+                && !request.getKeyword().isBlank()) {
+            specification = specification.and(
+                    EquipmentSpecification.hasKeyword(request.getKeyword()));
+        }
+
+        if (request.getDepartmentId() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasDepartment(request.getDepartmentId()));
+        }
+
+        if (request.getType() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasType(request.getType()));
+        }
+
+        if (request.getCategory() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasCategory(request.getCategory()));
+        }
+
+        if (request.getMobile() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.isMobile(request.getMobile()));
+        }
+
+        if (request.getCurrentRoomId() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasCurrentRoom(request.getCurrentRoomId()));
+        }
+
+        if (request.getAssignedPersonId() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasAssignedPerson(request.getAssignedPersonId()));
+        }
+
+        if (request.getUsageStatus() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasUsageStatus(request.getUsageStatus()));
+        }
+
+        if (request.getCleaningStatus() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasCleaningStatus(request.getCleaningStatus()));
+        }
+
+        if (request.getRepairStatus() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasRepairStatus(request.getRepairStatus()));
+        }
+
+        if (request.getAvailability() != null) {
+            specification = specification.and(
+                    EquipmentSpecification.hasAvailability(request.getAvailability()));
+        }
+
+        // 3. Build sorting
+        Sort sort = buildEquipmentSort(
+                request.getSortBy(),
+                request.getSortDir());
+
+        // 4. Build pageable
+        Pageable pageable = PageRequest.of(
+                request.getPage(),
+                request.getSize(),
+                sort);
+
+        // 5. Execute query
+        Page<Equipment> equipmentPage =
+                equipmentRepository.findAll(specification, pageable);
+
+        // 6. Map entities to response DTOs
+        List<EquipmentListResponse> responses = equipmentPage.getContent()
+                .stream()
+                .map(equipmentMapper::toResponse)
+                .toList();
+
+        // 7. Return PageResponse
+        return new PageResponse<>(
+                responses,
+                equipmentPage.getNumber(),
+                equipmentPage.getSize(),
+                equipmentPage.getTotalElements(),
+                equipmentPage.getTotalPages(),
+                equipmentPage.isFirst(),
+                equipmentPage.isLast()
+        );
+    }
+    private Sort buildEquipmentSort(String sortBy, String sortDir) {
+
+        Set<String> allowedSortFields = Set.of(
+                "id",
+                "name",
+                "assetTag",
+                "serialNumber",
+                "type",
+                "category",
+                "mobile",
+                "usageStatus",
+                "cleaningStatus",
+                "repairStatus"
+        );
+
+        if (sortBy == null || !allowedSortFields.contains(sortBy)) {
+            throw new BadRequestException(
+                    "Invalid sort field: " + sortBy);
+        }
+
+        Sort.Direction direction;
+
+        if ("desc".equalsIgnoreCase(sortDir)) {
+            direction = Sort.Direction.DESC;
+        } else if ("asc".equalsIgnoreCase(sortDir)) {
+            direction = Sort.Direction.ASC;
+        } else {
+            throw new BadRequestException(
+                    "Invalid sort direction: " + sortDir);
+        }
+
+        return Sort.by(direction, sortBy)
+                .and(Sort.by("id"));
+    }
+
 }

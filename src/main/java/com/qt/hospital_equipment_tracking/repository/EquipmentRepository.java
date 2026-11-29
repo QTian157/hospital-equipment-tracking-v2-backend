@@ -5,11 +5,12 @@ import com.qt.hospital_equipment_tracking.model.enums.CleaningStatus;
 import com.qt.hospital_equipment_tracking.model.enums.RepairStatus;
 import com.qt.hospital_equipment_tracking.model.enums.UsageStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
+public interface EquipmentRepository extends JpaRepository<Equipment, Long>, JpaSpecificationExecutor<Equipment> {
     Optional<Equipment> findByAssetTag(String assetTag);
 
     Optional<Equipment> findBySerialNumber(String serialNumber);
