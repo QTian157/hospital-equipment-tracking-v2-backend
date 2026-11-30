@@ -13,8 +13,8 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class RoomService {
 
-    private RoomRepository roomRepository;
-    private RoomMapper roomMapper;
+    private final RoomRepository roomRepository;
+    private final RoomMapper roomMapper;
 
     public RoomService(RoomRepository roomRepository, RoomMapper roomMapper) {
         this.roomRepository = roomRepository;
