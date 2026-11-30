@@ -13,14 +13,16 @@ public class EntityLookup {
     private final DepartmentRepository departmentRepository;
     private final RoomRepository roomRepository;
     private final MaintenanceRecordRepository maintenanceRecordRepository;
+    private final UserAccountRepository userAccountRepository;
 
 
-    public EntityLookup(EquipmentRepository equipmentRepository, PersonRepository personRepository, DepartmentRepository departmentRepository, RoomRepository roomRepository, MaintenanceRecordRepository maintenanceRecordRepository) {
+    public EntityLookup(EquipmentRepository equipmentRepository, PersonRepository personRepository, DepartmentRepository departmentRepository, RoomRepository roomRepository, MaintenanceRecordRepository maintenanceRecordRepository, UserAccountRepository userAccountRepository) {
         this.equipmentRepository = equipmentRepository;
         this.personRepository = personRepository;
         this.departmentRepository = departmentRepository;
         this.roomRepository = roomRepository;
         this.maintenanceRecordRepository = maintenanceRecordRepository;
+        this.userAccountRepository = userAccountRepository;
     }
 
     public Equipment getEquipmentOrThrow(Long id) {
@@ -54,5 +56,10 @@ public class EntityLookup {
     public MaintenanceRecord getMaintenanceRecordOrThrow(Long id) {
         return maintenanceRecordRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Maintenance record not found with id: " + id));
+    }
+
+    public UserAccount getUserAccount(String username) {
+        return userAccountRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User account not found with username: " + username));
     }
 }
