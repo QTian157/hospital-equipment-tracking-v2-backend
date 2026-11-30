@@ -8,6 +8,7 @@ import com.qt.hospital_equipment_tracking.dto.response.EquipmentListResponse;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentSummaryResponse;
 import com.qt.hospital_equipment_tracking.dto.response.PageResponse;
 import com.qt.hospital_equipment_tracking.exception.BadRequestException;
+import com.qt.hospital_equipment_tracking.exception.BusinessRuleViolationException;
 import com.qt.hospital_equipment_tracking.exception.DuplicateResourceException;
 import com.qt.hospital_equipment_tracking.exception.ResourceNotFoundException;
 import com.qt.hospital_equipment_tracking.mapper.EquipmentMapper;
@@ -43,13 +44,30 @@ public class EquipmentService {
     private final EquipmentHistoryRecorder equipmentHistoryRecorder;
     private final CurrentUserProvider currentUserProvider;
 
-    public EquipmentService(EquipmentRepository equipmentRepository, EquipmentMapper equipmentMapper, MaintenanceRecordRepository maintenanceRecordRepository, EntityLookup entityLookup, EquipmentHistoryRecorder equipmentHistoryRecorder, CurrentUserProvider currentUserProvider) {
+    private final EquipmentStatusHistoryRepository equipmentStatusHistoryRepository;
+    private final EquipmentMovementHistoryRepository equipmentMovementHistoryRepository;
+    private final EquipmentAssignmentHistoryRepository equipmentAssignmentHistoryRepository;
+
+    public EquipmentService(
+            EquipmentRepository equipmentRepository,
+            EquipmentMapper equipmentMapper,
+            MaintenanceRecordRepository maintenanceRecordRepository,
+            EntityLookup entityLookup,
+            EquipmentHistoryRecorder equipmentHistoryRecorder,
+            CurrentUserProvider currentUserProvider,
+            EquipmentStatusHistoryRepository equipmentStatusHistoryRepository,
+            EquipmentMovementHistoryRepository equipmentMovementHistoryRepository,
+            EquipmentAssignmentHistoryRepository equipmentAssignmentHistoryRepository) {
+
         this.equipmentRepository = equipmentRepository;
         this.equipmentMapper = equipmentMapper;
-        this.maintenanceRecordRepository =  maintenanceRecordRepository;
+        this.maintenanceRecordRepository = maintenanceRecordRepository;
         this.entityLookup = entityLookup;
         this.equipmentHistoryRecorder = equipmentHistoryRecorder;
         this.currentUserProvider = currentUserProvider;
+        this.equipmentStatusHistoryRepository = equipmentStatusHistoryRepository;
+        this.equipmentMovementHistoryRepository = equipmentMovementHistoryRepository;
+        this.equipmentAssignmentHistoryRepository = equipmentAssignmentHistoryRepository;
     }
 
     public EquipmentDetailResponse getEquipmentById(Long id){
@@ -310,6 +328,38 @@ public class EquipmentService {
         );
 
         return new EquipmentSummaryResponse(total, available, inUse, unavailable);
+    }
+
+    @Transactional
+    public void deleteEquipment(Long id) {
+
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        if (equipment.getUsageStatus() != UsageStatus.IDLE) {
+            throw new BusinessRuleViolationException(
+                    "Equipment must be idle before deletion.");
+        }
+
+        if (equipment.getRepairStatus() != RepairStatus.ACTIVE) {
+            throw new BusinessRuleViolationException(
+                    "Equipment under repair cannot be deleted.");
+        }
+
+        if (equipment.getAssignedPerson() != null) {
+            throw new BusinessRuleViolationException(
+                    "Assigned equipment cannot be deleted.");
+        }
+
+        if (equipmentStatusHistoryRepository.existsByEquipmentId(id)
+                || equipmentMovementHistoryRepository.existsByEquipmentId(id)
+                || equipmentAssignmentHistoryRepository.existsByEquipmentId(id)
+                || maintenanceRecordRepository.existsByEquipmentId(id)) {
+
+            throw new BusinessRuleViolationException(
+                    "Equipment with historical records cannot be deleted.");
+        }
+
+        equipmentRepository.delete(equipment);
     }
 
 

@@ -8,4 +8,6 @@ import java.util.List;
 public interface EquipmentMovementHistoryRepository extends JpaRepository<EquipmentMovementHistory, Long> {
 
     List<EquipmentMovementHistory> findByEquipmentIdOrderByMovedAtDesc(Long equipmentId);
+
+    boolean existsByEquipmentId(Long id);
 }
