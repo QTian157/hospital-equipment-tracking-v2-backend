@@ -1,0 +1,100 @@
+package com.qt.hospital_equipment_tracking.service;
+
+import com.qt.hospital_equipment_tracking.dto.request.LifecycleActionRequest;
+import com.qt.hospital_equipment_tracking.dto.response.EquipmentDetailResponse;
+import com.qt.hospital_equipment_tracking.exception.BusinessRuleViolationException;
+import com.qt.hospital_equipment_tracking.model.Equipment;
+import com.qt.hospital_equipment_tracking.model.UserAccount;
+import com.qt.hospital_equipment_tracking.model.enums.CleaningStatus;
+import com.qt.hospital_equipment_tracking.model.enums.EquipmentStatusAction;
+import com.qt.hospital_equipment_tracking.model.enums.RepairStatus;
+import com.qt.hospital_equipment_tracking.model.enums.UsageStatus;
+import com.qt.hospital_equipment_tracking.repository.EquipmentRepository;
+import com.qt.hospital_equipment_tracking.service.support.CurrentUserProvider;
+import com.qt.hospital_equipment_tracking.service.support.EntityLookup;
+import com.qt.hospital_equipment_tracking.service.support.EquipmentHistoryRecorder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+@Service
+@Transactional
+public class EquipmentLifecycleService {
+
+    private final EquipmentRepository equipmentRepository;
+    private final EntityLookup entityLookup;
+    private final EquipmentHistoryRecorder equipmentHistoryRecorder;
+    private final CurrentUserProvider currentUserProvider;
+    private final EquipmentService equipmentService;
+
+    public EquipmentLifecycleService(
+            EquipmentRepository equipmentRepository,
+            EntityLookup entityLookup,
+            EquipmentHistoryRecorder equipmentHistoryRecorder,
+            CurrentUserProvider currentUserProvider,
+            EquipmentService equipmentService) {
+
+        this.equipmentRepository = equipmentRepository;
+        this.entityLookup = entityLookup;
+        this.equipmentHistoryRecorder = equipmentHistoryRecorder;
+        this.currentUserProvider = currentUserProvider;
+        this.equipmentService = equipmentService;
+    }
+
+    public EquipmentDetailResponse startUse(Long id, LifecycleActionRequest request){
+        // 1. Get equipment
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        // 2. Validate business rules
+        if (equipment.getUsageStatus() != UsageStatus.IDLE) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is already in use.");
+        }
+
+        if (equipment.getRepairStatus() != RepairStatus.ACTIVE) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is under repair.");
+        }
+
+        if (equipment.getCleaningStatus() != CleaningStatus.CLEAN
+                && equipment.getCleaningStatus() != CleaningStatus.NOT_REQUIRED) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is not ready for use.");
+        }
+
+
+        // 3. Capture previous statuses
+        UsageStatus previousUsageStatus = equipment.getUsageStatus();
+        CleaningStatus previousCleaningStatus = equipment.getCleaningStatus();
+        RepairStatus previousRepairStatus = equipment.getRepairStatus();
+
+
+        // 4. Get operation information
+        UserAccount currentUser = currentUserProvider.getCurrentUser();
+        LocalDateTime now = LocalDateTime.now();
+
+        // 5. Update equipment status
+        equipment.setUsageStatus(UsageStatus.IN_USE);
+
+        // 6. Save equipment
+        equipmentRepository.save(equipment);
+
+        // 7. Record status history
+        equipmentHistoryRecorder.recordStatusChange(
+                equipment,
+                EquipmentStatusAction.START_USE,
+                previousUsageStatus,
+                previousCleaningStatus,
+                previousRepairStatus,
+                currentUser,
+                now,
+                request.getNotes()
+        );
+
+
+        // 8. Return updated equipment
+        return equipmentService.getEquipmentById(id);
+    }
+
+}
