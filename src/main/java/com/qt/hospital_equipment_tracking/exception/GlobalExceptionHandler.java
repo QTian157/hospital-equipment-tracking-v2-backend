@@ -28,6 +28,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.AccountStatusException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -190,6 +195,35 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(errorObject, HttpStatus.CONFLICT);
     }
 
+    // Handle authentication failures.
+    @ExceptionHandler({BadCredentialsException.class, UsernameNotFoundException.class, AccountStatusException.class})
+    protected ResponseEntity<Object> handleAuthenticationException(Exception ex, WebRequest request) {
+
+        ErrorObject errorObject = new ErrorObject(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Invalid username or password, or account is unavailable.",
+                new Date(),
+                "UNAUTHORIZED",
+                getRequestPath(request)
+        );
+
+        return new ResponseEntity<>(errorObject, HttpStatus.UNAUTHORIZED);
+    }
+
+    // Handle method-level authorization failures.
+    @ExceptionHandler(AccessDeniedException.class)
+    protected ResponseEntity<Object> handleAccessDeniedException(AccessDeniedException ex, WebRequest request) {
+
+        ErrorObject errorObject = new ErrorObject(
+                HttpStatus.FORBIDDEN.value(),
+                "You do not have permission to access this resource.",
+                new Date(),
+                "FORBIDDEN",
+                getRequestPath(request)
+        );
+
+        return new ResponseEntity<>(errorObject, HttpStatus.FORBIDDEN);
+    }
     // Handle unexpected exceptions.
     @ExceptionHandler(Exception.class)
     protected ResponseEntity<Object> handleGeneralException(
