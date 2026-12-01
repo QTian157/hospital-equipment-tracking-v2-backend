@@ -47,22 +47,9 @@ public class EquipmentLifecycleService {
         Equipment equipment = entityLookup.getEquipmentOrThrow(id);
 
         // 2. Validate business rules
-        if (equipment.getUsageStatus() != UsageStatus.IDLE) {
-            throw new BusinessRuleViolationException(
-                    "Equipment is already in use.");
-        }
-
-        if (equipment.getRepairStatus() != RepairStatus.ACTIVE) {
-            throw new BusinessRuleViolationException(
-                    "Equipment is under repair.");
-        }
-
-        if (equipment.getCleaningStatus() != CleaningStatus.CLEAN
-                && equipment.getCleaningStatus() != CleaningStatus.NOT_REQUIRED) {
-            throw new BusinessRuleViolationException(
-                    "Equipment is not ready for use.");
-        }
-
+        validateIdle(equipment);
+        validateActive(equipment);
+        validateReadyForUse(equipment);
 
         // 3. Capture previous statuses
         UsageStatus previousUsageStatus = equipment.getUsageStatus();
@@ -95,6 +82,89 @@ public class EquipmentLifecycleService {
 
         // 8. Return updated equipment
         return equipmentService.getEquipmentById(id);
+    }
+    public EquipmentDetailResponse endUse(
+            Long id, LifecycleActionRequest request) {
+
+        // 1. Get equipment
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        // 2. Validate business rules
+        validateInUse(equipment);
+
+        // 3. Capture previous statuses
+        UsageStatus previousUsageStatus = equipment.getUsageStatus();
+        CleaningStatus previousCleaningStatus = equipment.getCleaningStatus();
+        RepairStatus previousRepairStatus = equipment.getRepairStatus();
+
+        // 4. Get operation information
+        UserAccount currentUser = currentUserProvider.getCurrentUser();
+        LocalDateTime now = LocalDateTime.now();
+
+        // 5. Update equipment statuses
+        equipment.setUsageStatus(UsageStatus.IDLE);
+
+        if (equipment.getRequiresCleaning()) {
+            equipment.setCleaningStatus(CleaningStatus.DIRTY);
+        }
+
+        // 6. Save equipment
+        equipmentRepository.save(equipment);
+
+        // 7. Record status history
+        equipmentHistoryRecorder.recordStatusChange(
+                equipment,
+                EquipmentStatusAction.END_USE,
+                previousUsageStatus,
+                previousCleaningStatus,
+                previousRepairStatus,
+                currentUser,
+                now,
+                request.getNotes()
+        );
+
+        // 8. Return updated equipment
+        return equipmentService.getEquipmentById(id);
+    }
+
+
+    // ========================
+    // Business Rule Validation
+    // ========================
+
+    private void validateIdle(Equipment equipment) {
+        if (equipment.getUsageStatus() != UsageStatus.IDLE) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is currently in use.");
+        }
+    }
+
+    private void validateActive(Equipment equipment) {
+        if (equipment.getRepairStatus() != RepairStatus.ACTIVE) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is under repair.");
+        }
+    }
+
+    private void validateInCleaning(Equipment equipment) {
+        if (equipment.getCleaningStatus() != CleaningStatus.IN_CLEANING) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is not in cleaning.");
+        }
+    }
+    private void validateReadyForUse(Equipment equipment) {
+        if (equipment.getCleaningStatus() != CleaningStatus.CLEAN
+                && equipment.getCleaningStatus() != CleaningStatus.NOT_REQUIRED) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is not ready for use.");
+        }
+    }
+
+    private void validateInUse(Equipment equipment) {
+        if (equipment.getUsageStatus() != UsageStatus.IN_USE) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is not in use.");
+        }
     }
 
 }
