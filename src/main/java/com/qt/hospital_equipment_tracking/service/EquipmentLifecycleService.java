@@ -127,6 +127,178 @@ public class EquipmentLifecycleService {
         return equipmentService.getEquipmentById(id);
     }
 
+    public EquipmentDetailResponse reportContamination(
+            Long id, LifecycleActionRequest request) {
+
+        // 1. Get equipment
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        // 2. Validate business rules
+        validateIdle(equipment);
+        validateActive(equipment);
+        validateRequiresCleaning(equipment);
+        validateClean(equipment);
+
+        // 3. Capture previous statuses
+        UsageStatus previousUsageStatus = equipment.getUsageStatus();
+        CleaningStatus previousCleaningStatus = equipment.getCleaningStatus();
+        RepairStatus previousRepairStatus = equipment.getRepairStatus();
+
+        // 4. Get operation information
+        UserAccount currentUser = currentUserProvider.getCurrentUser();
+        LocalDateTime now = LocalDateTime.now();
+
+        // 5. Update equipment status
+        equipment.setCleaningStatus(CleaningStatus.DIRTY);
+
+        // 6. Save equipment
+        equipmentRepository.save(equipment);
+
+        // 7. Record status history
+        equipmentHistoryRecorder.recordStatusChange(
+                equipment,
+                EquipmentStatusAction.REPORT_CONTAMINATION,
+                previousUsageStatus,
+                previousCleaningStatus,
+                previousRepairStatus,
+                currentUser,
+                now,
+                request.getNotes()
+        );
+
+        // 8. Return updated equipment
+        return equipmentService.getEquipmentById(id);
+    }
+
+    public EquipmentDetailResponse startCleaning(
+            Long id, LifecycleActionRequest request) {
+
+        // 1. Get equipment
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        // 2. Validate business rules
+        validateIdle(equipment);
+        validateActive(equipment);
+        validateRequiresCleaning(equipment);
+        validateDirty(equipment);
+
+        // 3. Capture previous statuses
+        UsageStatus previousUsageStatus = equipment.getUsageStatus();
+        CleaningStatus previousCleaningStatus = equipment.getCleaningStatus();
+        RepairStatus previousRepairStatus = equipment.getRepairStatus();
+
+        // 4. Get operation information
+        UserAccount currentUser = currentUserProvider.getCurrentUser();
+        LocalDateTime now = LocalDateTime.now();
+
+        // 5. Update equipment status
+        equipment.setCleaningStatus(CleaningStatus.IN_CLEANING);
+
+        // 6. Save equipment
+        equipmentRepository.save(equipment);
+
+        // 7. Record status history
+        equipmentHistoryRecorder.recordStatusChange(
+                equipment,
+                EquipmentStatusAction.START_CLEANING,
+                previousUsageStatus,
+                previousCleaningStatus,
+                previousRepairStatus,
+                currentUser,
+                now,
+                request.getNotes()
+        );
+
+        // 8. Return updated equipment
+        return equipmentService.getEquipmentById(id);
+    }
+
+    public EquipmentDetailResponse completeCleaning(
+            Long id, LifecycleActionRequest request) {
+
+        // 1. Get equipment
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        // 2. Validate business rules
+        validateIdle(equipment);
+        validateActive(equipment);
+        validateRequiresCleaning(equipment);
+        validateInCleaning(equipment);
+
+        // 3. Capture previous statuses
+        UsageStatus previousUsageStatus = equipment.getUsageStatus();
+        CleaningStatus previousCleaningStatus = equipment.getCleaningStatus();
+        RepairStatus previousRepairStatus = equipment.getRepairStatus();
+
+        // 4. Get operation information
+        UserAccount currentUser = currentUserProvider.getCurrentUser();
+        LocalDateTime now = LocalDateTime.now();
+
+        // 5. Update equipment status
+        equipment.setCleaningStatus(CleaningStatus.CLEAN);
+
+        // 6. Save equipment
+        equipmentRepository.save(equipment);
+
+        // 7. Record status history
+        equipmentHistoryRecorder.recordStatusChange(
+                equipment,
+                EquipmentStatusAction.COMPLETE_CLEANING,
+                previousUsageStatus,
+                previousCleaningStatus,
+                previousRepairStatus,
+                currentUser,
+                now,
+                request.getNotes()
+        );
+
+        // 8. Return updated equipment
+        return equipmentService.getEquipmentById(id);
+    }
+
+    public EquipmentDetailResponse cancelCleaning(
+            Long id, LifecycleActionRequest request) {
+
+        // 1. Get equipment
+        Equipment equipment = entityLookup.getEquipmentOrThrow(id);
+
+        // 2. Validate business rules
+        validateIdle(equipment);
+        validateActive(equipment);
+        validateRequiresCleaning(equipment);
+        validateInCleaning(equipment);
+
+        // 3. Capture previous statuses
+        UsageStatus previousUsageStatus = equipment.getUsageStatus();
+        CleaningStatus previousCleaningStatus = equipment.getCleaningStatus();
+        RepairStatus previousRepairStatus = equipment.getRepairStatus();
+
+        // 4. Get operation information
+        UserAccount currentUser = currentUserProvider.getCurrentUser();
+        LocalDateTime now = LocalDateTime.now();
+
+        // 5. Update equipment status
+        equipment.setCleaningStatus(CleaningStatus.DIRTY);
+
+        // 6. Save equipment
+        equipmentRepository.save(equipment);
+
+        // 7. Record status history
+        equipmentHistoryRecorder.recordStatusChange(
+                equipment,
+                EquipmentStatusAction.CANCEL_CLEANING,
+                previousUsageStatus,
+                previousCleaningStatus,
+                previousRepairStatus,
+                currentUser,
+                now,
+                request.getNotes()
+        );
+
+        // 8. Return updated equipment
+        return equipmentService.getEquipmentById(id);
+    }
+
 
     // ========================
     // Business Rule Validation
@@ -158,6 +330,34 @@ public class EquipmentLifecycleService {
         if (equipment.getUsageStatus() != UsageStatus.IN_USE) {
             throw new BusinessRuleViolationException(
                     "Equipment is not in use.");
+        }
+    }
+
+    private void validateRequiresCleaning(Equipment equipment) {
+        if (!equipment.getRequiresCleaning()) {
+            throw new BusinessRuleViolationException(
+                    "Equipment does not require cleaning.");
+        }
+    }
+
+    private void validateClean(Equipment equipment) {
+        if (equipment.getCleaningStatus() != CleaningStatus.CLEAN) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is not clean.");
+        }
+    }
+
+    private void validateDirty(Equipment equipment) {
+        if (equipment.getCleaningStatus() != CleaningStatus.DIRTY) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is not dirty.");
+        }
+    }
+
+    private void validateInCleaning(Equipment equipment) {
+        if (equipment.getCleaningStatus() != CleaningStatus.IN_CLEANING) {
+            throw new BusinessRuleViolationException(
+                    "Equipment is not in cleaning.");
         }
     }
 
