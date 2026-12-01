@@ -49,7 +49,7 @@ public class EquipmentLifecycleService {
         // 2. Validate business rules
         validateIdle(equipment);
         validateActive(equipment);
-        validateReadyForUse(equipment);
+        validateCleaningReady(equipment);
 
         // 3. Capture previous statuses
         UsageStatus previousUsageStatus = equipment.getUsageStatus();
@@ -146,13 +146,7 @@ public class EquipmentLifecycleService {
         }
     }
 
-    private void validateInCleaning(Equipment equipment) {
-        if (equipment.getCleaningStatus() != CleaningStatus.IN_CLEANING) {
-            throw new BusinessRuleViolationException(
-                    "Equipment is not in cleaning.");
-        }
-    }
-    private void validateReadyForUse(Equipment equipment) {
+    private void validateCleaningReady(Equipment equipment) {
         if (equipment.getCleaningStatus() != CleaningStatus.CLEAN
                 && equipment.getCleaningStatus() != CleaningStatus.NOT_REQUIRED) {
             throw new BusinessRuleViolationException(
