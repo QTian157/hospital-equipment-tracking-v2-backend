@@ -3,6 +3,7 @@ package com.qt.hospital_equipment_tracking.service;
 import com.qt.hospital_equipment_tracking.dto.request.*;
 import com.qt.hospital_equipment_tracking.dto.response.MaintenanceDetailResponse;
 import com.qt.hospital_equipment_tracking.dto.response.MaintenanceListResponse;
+import com.qt.hospital_equipment_tracking.dto.response.MaintenanceSummaryResponse;
 import com.qt.hospital_equipment_tracking.exception.BadRequestException;
 import com.qt.hospital_equipment_tracking.exception.BusinessRuleViolationException;
 import com.qt.hospital_equipment_tracking.mapper.MaintenanceMapper;
@@ -339,4 +340,36 @@ public class MaintenanceService {
                 .map(maintenanceMapper::toListResponse)
                 .toList();
     }
+
+    public MaintenanceSummaryResponse getMaintenanceSummary() {
+
+        // 1. Define time range
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime nextWeek = now.plusDays(7);
+
+        // 2. Count upcoming maintenance
+        long upcoming = maintenanceRecordRepository
+                .countByMaintenanceStatusAndScheduledAtBetween(MaintenanceStatus.SCHEDULED, now, nextWeek);
+
+        // 3. Count overdue maintenance
+        long overdue = maintenanceRecordRepository
+                .countByMaintenanceStatusAndScheduledAtBefore(MaintenanceStatus.SCHEDULED, now);
+
+        // 4. Count in-progress maintenance
+        long inProgress = maintenanceRecordRepository
+                .countByMaintenanceStatus(MaintenanceStatus.IN_PROGRESS);
+
+        // 5. Count completed maintenance
+        long completed = maintenanceRecordRepository
+                .countByMaintenanceStatus(MaintenanceStatus.COMPLETED);
+
+        // 6. Return summary
+        return new MaintenanceSummaryResponse(
+                upcoming,
+                overdue,
+                inProgress,
+                completed);
+    }
+
+
 }

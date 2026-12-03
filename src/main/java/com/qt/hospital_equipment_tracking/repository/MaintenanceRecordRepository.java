@@ -21,4 +21,16 @@ public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRe
             LocalDateTime scheduledAt);
 
     boolean existsByEquipmentId(Long id);
+
+    long countByMaintenanceStatus(
+            MaintenanceStatus maintenanceStatus);
+
+    long countByMaintenanceStatusAndScheduledAtBefore(
+            MaintenanceStatus maintenanceStatus,
+            LocalDateTime scheduledAt);
+
+    long countByMaintenanceStatusAndScheduledAtBetween(
+            MaintenanceStatus maintenanceStatus,
+            LocalDateTime start,
+            LocalDateTime end);
 }
