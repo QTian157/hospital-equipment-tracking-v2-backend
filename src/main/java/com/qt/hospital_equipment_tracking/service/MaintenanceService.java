@@ -264,4 +264,79 @@ public class MaintenanceService {
         // 9. Return maintenance details
         return maintenanceMapper.toDetailResponse(maintenanceRecord);
     }
+    @Transactional
+    public MaintenanceDetailResponse cancelMaintenance(Long id, CancelMaintenanceRequest request) {
+
+        // 1. Retrieve maintenance record
+        MaintenanceRecord maintenanceRecord = entityLookup.getMaintenanceRecordOrThrow(id);
+
+        // 2. Validate maintenance status
+        if (maintenanceRecord.getMaintenanceStatus() != MaintenanceStatus.SCHEDULED) {
+            throw new BusinessRuleViolationException("Only scheduled maintenance can be canceled.");
+        }
+
+        // 3. Update maintenance record
+        maintenanceRecord.setMaintenanceStatus(MaintenanceStatus.CANCELED);
+
+        maintenanceRecord.setCanceledAt(LocalDateTime.now());
+
+        // 4. Update notes if provided
+        if (request.getNotes() != null && !request.getNotes().isBlank()) {
+            maintenanceRecord.setNotes(request.getNotes());
+        }
+
+        // 5. Return maintenance details
+        return maintenanceMapper.toDetailResponse(maintenanceRecord);
+    }
+    @Transactional
+    public MaintenanceDetailResponse updateMaintenance(Long id, UpdateMaintenanceRequest request) {
+
+        // 1. Retrieve maintenance record
+        MaintenanceRecord maintenanceRecord = entityLookup.getMaintenanceRecordOrThrow(id);
+
+        // 2. Validate maintenance status
+        if (maintenanceRecord.getMaintenanceStatus() != MaintenanceStatus.SCHEDULED) {
+            throw new BusinessRuleViolationException("Only scheduled maintenance can be updated.");
+        }
+
+        // 3. Retrieve and validate requested-by person
+        Person requestedByPerson = entityLookup.getActivePersonOrThrow(request.getRequestedByPersonId());
+
+        // 4. Update maintenance record
+        maintenanceRecord.setMaintenanceType(request.getMaintenanceType());
+
+        maintenanceRecord.setRequestedByPerson(requestedByPerson);
+
+        maintenanceRecord.setScheduledAt(request.getScheduledAt());
+
+        maintenanceRecord.setDescription(request.getDescription());
+
+        maintenanceRecord.setNotes(request.getNotes());
+
+        // 5. Return maintenance details
+        return maintenanceMapper.toDetailResponse(maintenanceRecord);
+    }
+
+    @Transactional
+    public void deleteMaintenance(Long id) {
+
+        // 1. Retrieve maintenance record
+        MaintenanceRecord maintenanceRecord = entityLookup.getMaintenanceRecordOrThrow(id);
+
+        // 2. Validate maintenance status
+        if (maintenanceRecord.getMaintenanceStatus() != MaintenanceStatus.SCHEDULED) {
+            throw new BusinessRuleViolationException("Only scheduled maintenance can be deleted.");
+        }
+
+        // 3. Delete maintenance record
+        maintenanceRecordRepository.delete(maintenanceRecord);
+    }
+
+    public List<MaintenanceListResponse> getAllMaintenance() {
+
+        return maintenanceRecordRepository.findAll()
+                .stream()
+                .map(maintenanceMapper::toListResponse)
+                .toList();
+    }
 }
