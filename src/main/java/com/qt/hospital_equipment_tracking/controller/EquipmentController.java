@@ -2,11 +2,11 @@ package com.qt.hospital_equipment_tracking.controller;
 
 import com.qt.hospital_equipment_tracking.dto.request.CreateEquipmentRequest;
 import com.qt.hospital_equipment_tracking.dto.request.EquipmentSearchRequest;
+import com.qt.hospital_equipment_tracking.dto.request.MovementRequest;
 import com.qt.hospital_equipment_tracking.dto.request.UpdateEquipmentRequest;
-import com.qt.hospital_equipment_tracking.dto.response.EquipmentDetailResponse;
-import com.qt.hospital_equipment_tracking.dto.response.EquipmentListResponse;
-import com.qt.hospital_equipment_tracking.dto.response.EquipmentSummaryResponse;
-import com.qt.hospital_equipment_tracking.dto.response.PageResponse;
+import com.qt.hospital_equipment_tracking.dto.response.*;
+import com.qt.hospital_equipment_tracking.model.enums.EquipmentType;
+import com.qt.hospital_equipment_tracking.service.EquipmentMovementService;
 import com.qt.hospital_equipment_tracking.service.EquipmentService;
 
 import jakarta.validation.Valid;
@@ -14,14 +14,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/equipment")
 public class EquipmentController {
 
     private final EquipmentService equipmentService;
+    private final EquipmentMovementService equipmentMovementService;
 
-    public EquipmentController(EquipmentService equipmentService) {
+    public EquipmentController(EquipmentService equipmentService, EquipmentMovementService equipmentMovementService) {
         this.equipmentService = equipmentService;
+        this.equipmentMovementService = equipmentMovementService;
     }
 
     @GetMapping
@@ -73,5 +77,21 @@ public class EquipmentController {
         equipmentService.deleteEquipment(id);
 
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    // movement API
+
+    @PostMapping("/{id}/movements")
+    public ResponseEntity<EquipmentDetailResponse> moveEquipment(
+            @PathVariable Long id,
+            @Valid @RequestBody MovementRequest request){
+        return ResponseEntity.ok(equipmentMovementService.moveEquipment(id, request));
+    }
+    @GetMapping("/{id}/movements")
+    public ResponseEntity<List<EquipmentMovementHistoryResponse>> getMovementHistory(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                equipmentMovementService.getMovementHistory(id));
     }
 }
