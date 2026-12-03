@@ -3,6 +3,7 @@ package com.qt.hospital_equipment_tracking.service.support;
 import com.qt.hospital_equipment_tracking.model.*;
 import com.qt.hospital_equipment_tracking.model.enums.*;
 import com.qt.hospital_equipment_tracking.repository.EquipmentAssignmentHistoryRepository;
+import com.qt.hospital_equipment_tracking.repository.EquipmentMovementHistoryRepository;
 import com.qt.hospital_equipment_tracking.repository.EquipmentStatusHistoryRepository;
 import org.springframework.stereotype.Component;
 
@@ -13,10 +14,12 @@ public class EquipmentHistoryRecorder {
 
     private final EquipmentAssignmentHistoryRepository assignmentHistoryRepository;
     private final EquipmentStatusHistoryRepository statusHistoryRepository;
+    private final EquipmentMovementHistoryRepository movementHistoryRepository;
 
-    public EquipmentHistoryRecorder(EquipmentAssignmentHistoryRepository assignmentHistoryRepository, EquipmentStatusHistoryRepository statusHistoryRepository) {
+    public EquipmentHistoryRecorder(EquipmentAssignmentHistoryRepository assignmentHistoryRepository, EquipmentStatusHistoryRepository statusHistoryRepository, EquipmentMovementHistoryRepository movementHistoryRepository) {
         this.assignmentHistoryRepository = assignmentHistoryRepository;
         this.statusHistoryRepository = statusHistoryRepository;
+        this.movementHistoryRepository = movementHistoryRepository;
     }
 
     public void recordAssignment(
@@ -79,4 +82,25 @@ public class EquipmentHistoryRecorder {
 
         statusHistoryRepository.save(history);
     }
+    public void recordMovement(
+            Equipment equipment,
+            Room fromRoom,
+            Room toRoom,
+            UserAccount movedByUser,
+            LocalDateTime movedAt,
+            String notes) {
+
+        EquipmentMovementHistory history =
+                new EquipmentMovementHistory(
+                        equipment,
+                        fromRoom,
+                        toRoom,
+                        movedByUser,
+                        movedAt,
+                        notes
+                );
+
+        movementHistoryRepository.save(history);
+    }
+
 }
