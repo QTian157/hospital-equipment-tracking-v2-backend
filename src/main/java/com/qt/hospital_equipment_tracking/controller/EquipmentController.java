@@ -5,9 +5,11 @@ import com.qt.hospital_equipment_tracking.dto.request.EquipmentSearchRequest;
 import com.qt.hospital_equipment_tracking.dto.request.MovementRequest;
 import com.qt.hospital_equipment_tracking.dto.request.UpdateEquipmentRequest;
 import com.qt.hospital_equipment_tracking.dto.response.*;
-import com.qt.hospital_equipment_tracking.model.enums.EquipmentType;
 import com.qt.hospital_equipment_tracking.service.EquipmentMovementService;
 import com.qt.hospital_equipment_tracking.service.EquipmentService;
+import com.qt.hospital_equipment_tracking.dto.request.AssignmentRequest;
+import com.qt.hospital_equipment_tracking.dto.request.UnassignRequest;
+import com.qt.hospital_equipment_tracking.service.EquipmentAssignmentService;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,43 +24,47 @@ public class EquipmentController {
 
     private final EquipmentService equipmentService;
     private final EquipmentMovementService equipmentMovementService;
+    private final EquipmentAssignmentService equipmentAssignmentService;
 
-    public EquipmentController(EquipmentService equipmentService, EquipmentMovementService equipmentMovementService) {
+
+    public EquipmentController(
+            EquipmentService equipmentService,
+            EquipmentMovementService equipmentMovementService,
+            EquipmentAssignmentService equipmentAssignmentService) {
         this.equipmentService = equipmentService;
         this.equipmentMovementService = equipmentMovementService;
+        this.equipmentAssignmentService = equipmentAssignmentService;
     }
+
+    // Equipment CRUD API
 
     @GetMapping
     public ResponseEntity<PageResponse<EquipmentListResponse>> searchEquipment(
             @Valid @ModelAttribute EquipmentSearchRequest request) {
 
-        return ResponseEntity.ok(
-                equipmentService.searchEquipment(request));
+        return ResponseEntity.ok(equipmentService.searchEquipment(request));
     }
 
     @GetMapping("/summary")
     public ResponseEntity<EquipmentSummaryResponse> getEquipmentSummary() {
 
-        return ResponseEntity.ok(
-                equipmentService.getEquipmentSummary());
+        return ResponseEntity.ok(equipmentService.getEquipmentSummary());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<EquipmentDetailResponse> getEquipmentById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                equipmentService.getEquipmentById(id));
+        return ResponseEntity.ok(equipmentService.getEquipmentById(id));
     }
 
     @PostMapping
     public ResponseEntity<EquipmentDetailResponse> createEquipment(
             @Valid @RequestBody CreateEquipmentRequest request) {
 
-        EquipmentDetailResponse response =
-                equipmentService.createEquipment(request);
+        EquipmentDetailResponse response = equipmentService.createEquipment(request);
 
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
@@ -66,8 +72,7 @@ public class EquipmentController {
             @PathVariable Long id,
             @Valid @RequestBody UpdateEquipmentRequest request) {
 
-        return ResponseEntity.ok(
-                equipmentService.updateEquipment(id, request));
+        return ResponseEntity.ok(equipmentService.updateEquipment(id, request));
     }
 
     @DeleteMapping("/{id}")
@@ -76,10 +81,10 @@ public class EquipmentController {
 
         equipmentService.deleteEquipment(id);
 
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
-    // movement API
+    // Equipment Movement API
 
     @PostMapping("/{id}/movements")
     public ResponseEntity<EquipmentDetailResponse> moveEquipment(
@@ -91,7 +96,41 @@ public class EquipmentController {
     public ResponseEntity<List<EquipmentMovementHistoryResponse>> getMovementHistory(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                equipmentMovementService.getMovementHistory(id));
+        return ResponseEntity.ok(equipmentMovementService.getMovementHistory(id));
     }
+
+
+    // Equipment Assignment API
+
+    @PostMapping("/{id}/assignments")
+    public ResponseEntity<EquipmentDetailResponse> assignEquipment(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignmentRequest request) {
+
+        return ResponseEntity.ok(equipmentAssignmentService.assignEquipment(id, request));
+    }
+
+    @PostMapping("/{id}/reassign")
+    public ResponseEntity<EquipmentDetailResponse> reassignEquipment(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignmentRequest request) {
+
+        return ResponseEntity.ok(equipmentAssignmentService.reassignEquipment(id, request));
+    }
+
+    @PostMapping("/{id}/unassign")
+    public ResponseEntity<EquipmentDetailResponse> unassignEquipment(
+            @PathVariable Long id,
+            @Valid @RequestBody UnassignRequest request) {
+
+        return ResponseEntity.ok(equipmentAssignmentService.unassignEquipment(id, request));
+    }
+
+    @GetMapping("/{id}/assignments")
+    public ResponseEntity<List<EquipmentAssignmentHistoryResponse>> getAssignmentHistory(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(equipmentAssignmentService.getAssignmentHistory(id));
+    }
+
 }
