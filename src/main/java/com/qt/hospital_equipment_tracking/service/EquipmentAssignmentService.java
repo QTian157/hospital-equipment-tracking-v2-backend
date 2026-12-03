@@ -61,7 +61,7 @@ public class EquipmentAssignmentService {
         }
 
         // 4. Retrieve target person
-        Person toPerson = entityLookup.getPersonOrThrow(request.getPersonId());
+        Person toPerson = entityLookup.getActivePersonOrThrow(request.getPersonId());
 
         // 5. Retrieve current user and timestamp
         UserAccount currentUser = currentUserProvider.getCurrentUser();
