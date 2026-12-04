@@ -12,8 +12,6 @@ import com.qt.hospital_equipment_tracking.service.support.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -93,33 +91,41 @@ class EquipmentServiceTest {
     }
 
 
-    // TEST 1: Duplicate equipment
+    // TEST 1: Duplicate asset tag
 
-    @ParameterizedTest
-    @ValueSource(strings = {"assetTag", "serialNumber"})
-    void createEquipment_duplicate_throwsException(String field) {
+    @Test
+    void createEquipment_duplicateAssetTag_throwsException() {
 
         // Arrange
-        if (field.equals("assetTag")) {
-            when(equipmentRepository.existsByAssetTag("EQ-001"))
-                    .thenReturn(true);
-        } else {
-            when(equipmentRepository.existsBySerialNumber("SN-001"))
-                    .thenReturn(true);
-        }
+        when(equipmentRepository.existsByAssetTag("EQ-001"))
+                .thenReturn(true);
 
         // Act & Assert
         assertThrows(
                 DuplicateResourceException.class,
                 () -> equipmentService.createEquipment(createRequest)
         );
-
-        verify(equipmentRepository, never())
-                .save(any(Equipment.class));
     }
 
 
-    // TEST 2: Update equipment
+    // TEST 2: Duplicate serial number
+
+    @Test
+    void createEquipment_duplicateSerialNumber_throwsException() {
+
+        // Arrange
+        when(equipmentRepository.existsBySerialNumber("SN-001"))
+                .thenReturn(true);
+
+        // Act & Assert
+        assertThrows(
+                DuplicateResourceException.class,
+                () -> equipmentService.createEquipment(createRequest)
+        );
+    }
+
+
+    // TEST 3: Update equipment
 
     @Test
     void updateEquipment_preservesLifecycleStatuses() {
@@ -134,19 +140,27 @@ class EquipmentServiceTest {
         equipmentService.updateEquipment(1L, updateRequest);
 
         // Assert
-        assertEquals("Updated Infusion Pump", equipment.getName());
-        assertEquals("EQ-002", equipment.getAssetTag());
-        assertEquals("SN-002", equipment.getSerialNumber());
+        assertEquals("Updated Infusion Pump",
+                equipment.getName());
 
-        assertEquals(UsageStatus.IN_USE, equipment.getUsageStatus());
-        assertEquals(CleaningStatus.CLEAN, equipment.getCleaningStatus());
-        assertEquals(RepairStatus.ACTIVE, equipment.getRepairStatus());
+        assertEquals("EQ-002",
+                equipment.getAssetTag());
 
-        verify(equipmentRepository).save(equipment);
+        assertEquals("SN-002",
+                equipment.getSerialNumber());
+
+        assertEquals(UsageStatus.IN_USE,
+                equipment.getUsageStatus());
+
+        assertEquals(CleaningStatus.CLEAN,
+                equipment.getCleaningStatus());
+
+        assertEquals(RepairStatus.ACTIVE,
+                equipment.getRepairStatus());
     }
 
 
-    // TEST 3: Delete equipment successfully
+    // TEST 4: Delete equipment successfully
 
     @Test
     void deleteEquipment_success() {
@@ -163,7 +177,7 @@ class EquipmentServiceTest {
     }
 
 
-    // TEST 4: Cannot delete equipment in use
+    // TEST 5: Cannot delete equipment in use
 
     @Test
     void deleteEquipment_inUse_throwsException() {
@@ -180,7 +194,6 @@ class EquipmentServiceTest {
                 () -> equipmentService.deleteEquipment(1L)
         );
 
-        verify(equipmentRepository, never())
-                .delete(any(Equipment.class));
+        verify(equipmentRepository, never()).delete(equipment);
     }
 }

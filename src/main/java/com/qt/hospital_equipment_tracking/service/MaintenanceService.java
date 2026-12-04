@@ -190,9 +190,19 @@ public class MaintenanceService {
         RepairStatus previousRepairStatus = equipment.getRepairStatus();
 
         // 6. Update maintenance record
-        maintenanceRecord.setMaintenanceStatus(MaintenanceStatus.IN_PROGRESS);
-
         maintenanceRecord.setStartedAt(now);
+        maintenanceRecord.setMaintenanceStatus(MaintenanceStatus.IN_PROGRESS);
+        if (request.getNotes() != null && !request.getNotes().isBlank()) {
+
+            String existingNotes = maintenanceRecord.getNotes();
+
+            if (existingNotes == null || existingNotes.isBlank()) {
+                maintenanceRecord.setNotes(request.getNotes());
+            } else {
+                maintenanceRecord.setNotes(
+                        existingNotes + "\n" + request.getNotes());
+            }
+        }
 
         // 7. Update equipment repair status
         equipment.setRepairStatus(RepairStatus.IN_REPAIR);
@@ -245,6 +255,18 @@ public class MaintenanceService {
 
         maintenanceRecord.setPerformedBy(request.getPerformedBy());
 
+        if (request.getNotes() != null && !request.getNotes().isBlank()) {
+
+            String existingNotes = maintenanceRecord.getNotes();
+
+            if (existingNotes == null || existingNotes.isBlank()) {
+                maintenanceRecord.setNotes(request.getNotes());
+            } else {
+                maintenanceRecord.setNotes(
+                        existingNotes + "\n" + request.getNotes());
+            }
+        }
+
         // 7. Update equipment
         equipment.setRepairStatus(RepairStatus.ACTIVE);
 
@@ -281,9 +303,19 @@ public class MaintenanceService {
 
         maintenanceRecord.setCanceledAt(LocalDateTime.now());
 
+
         // 4. Update notes if provided
+
         if (request.getNotes() != null && !request.getNotes().isBlank()) {
-            maintenanceRecord.setNotes(request.getNotes());
+
+            String existingNotes = maintenanceRecord.getNotes();
+
+            if (existingNotes == null || existingNotes.isBlank()) {
+                maintenanceRecord.setNotes(request.getNotes());
+            } else {
+                maintenanceRecord.setNotes(
+                        existingNotes + "\n" + request.getNotes());
+            }
         }
 
         // 5. Return maintenance details

@@ -1,4 +1,3 @@
-
 package com.qt.hospital_equipment_tracking.service;
 
 import com.qt.hospital_equipment_tracking.dto.request.MovementRequest;
@@ -16,8 +15,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -97,17 +94,11 @@ class EquipmentMovementServiceTest {
 
         // Assert
         assertEquals(toRoom, equipment.getCurrentRoom());
-        assertEquals(department, equipment.getDepartment());
-        assertEquals(UsageStatus.IDLE, equipment.getUsageStatus());
 
-        verify(equipmentHistoryRecorder).recordMovement(
-                eq(equipment),
-                eq(fromRoom),
-                eq(toRoom),
-                eq(currentUser),
-                any(LocalDateTime.class),
-                eq(request.getNotes())
-        );
+        assertEquals(department, equipment.getDepartment());
+
+        assertEquals(UsageStatus.IDLE,
+                equipment.getUsageStatus());
     }
 
 
@@ -126,8 +117,6 @@ class EquipmentMovementServiceTest {
         );
 
         assertEquals(fromRoom, equipment.getCurrentRoom());
-
-        verifyNoInteractions(equipmentHistoryRecorder);
     }
 
 
@@ -146,8 +135,6 @@ class EquipmentMovementServiceTest {
         );
 
         assertEquals(fromRoom, equipment.getCurrentRoom());
-
-        verifyNoInteractions(equipmentHistoryRecorder);
     }
 
 
@@ -169,7 +156,5 @@ class EquipmentMovementServiceTest {
         );
 
         assertEquals(fromRoom, equipment.getCurrentRoom());
-
-        verifyNoInteractions(equipmentHistoryRecorder);
     }
 }

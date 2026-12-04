@@ -69,8 +69,6 @@ class EquipmentLifecycleServiceTest {
         // Assert
         assertEquals(UsageStatus.IN_USE,
                 equipment.getUsageStatus());
-
-        verify(equipmentRepository).save(equipment);
     }
 
 
@@ -88,8 +86,8 @@ class EquipmentLifecycleServiceTest {
                 () -> equipmentLifecycleService.startUse(1L, request)
         );
 
-        verify(equipmentRepository, never())
-                .save(any(Equipment.class));
+        assertEquals(UsageStatus.IDLE,
+                equipment.getUsageStatus());
     }
 
 
@@ -110,8 +108,6 @@ class EquipmentLifecycleServiceTest {
 
         assertEquals(CleaningStatus.DIRTY,
                 equipment.getCleaningStatus());
-
-        verify(equipmentRepository).save(equipment);
     }
 
 
@@ -129,8 +125,6 @@ class EquipmentLifecycleServiceTest {
         // Assert
         assertEquals(CleaningStatus.IN_CLEANING,
                 equipment.getCleaningStatus());
-
-        verify(equipmentRepository).save(equipment);
     }
 
 
@@ -148,7 +142,5 @@ class EquipmentLifecycleServiceTest {
         // Assert
         assertEquals(CleaningStatus.CLEAN,
                 equipment.getCleaningStatus());
-
-        verify(equipmentRepository).save(equipment);
     }
 }

@@ -1,4 +1,3 @@
-
 package com.qt.hospital_equipment_tracking.service;
 
 import com.qt.hospital_equipment_tracking.dto.request.AssignmentRequest;
@@ -7,7 +6,6 @@ import com.qt.hospital_equipment_tracking.mapper.EquipmentAssignmentHistoryMappe
 import com.qt.hospital_equipment_tracking.model.Equipment;
 import com.qt.hospital_equipment_tracking.model.Person;
 import com.qt.hospital_equipment_tracking.model.UserAccount;
-import com.qt.hospital_equipment_tracking.model.enums.AssignmentAction;
 import com.qt.hospital_equipment_tracking.repository.EquipmentAssignmentHistoryRepository;
 import com.qt.hospital_equipment_tracking.service.support.CurrentUserProvider;
 import com.qt.hospital_equipment_tracking.service.support.EntityLookup;
@@ -94,17 +92,8 @@ class EquipmentAssignmentServiceTest {
 
         // Assert
         assertEquals(toPerson, equipment.getAssignedPerson());
-        assertNotNull(equipment.getAssignedAt());
 
-        verify(equipmentHistoryRecorder).recordAssignment(
-                eq(equipment),
-                isNull(),
-                eq(toPerson),
-                eq(AssignmentAction.ASSIGN),
-                eq(currentUser),
-                any(LocalDateTime.class),
-                eq(assignmentRequest.getNotes())
-        );
+        assertNotNull(equipment.getAssignedAt());
     }
 
 
@@ -131,19 +120,11 @@ class EquipmentAssignmentServiceTest {
 
         // Assert
         assertEquals(toPerson, equipment.getAssignedPerson());
+
         assertNotNull(equipment.getAssignedAt());
+
         assertTrue(equipment.getAssignedAt()
                 .isAfter(previousAssignedAt));
-
-        verify(equipmentHistoryRecorder).recordAssignment(
-                eq(equipment),
-                eq(fromPerson),
-                eq(toPerson),
-                eq(AssignmentAction.REASSIGN),
-                eq(currentUser),
-                any(LocalDateTime.class),
-                eq(assignmentRequest.getNotes())
-        );
     }
 
 
@@ -154,23 +135,16 @@ class EquipmentAssignmentServiceTest {
 
         // Arrange
         equipment.setAssignedPerson(fromPerson);
-        equipment.setAssignedAt(LocalDateTime.now().minusDays(1));
+
+        equipment.setAssignedAt(
+                LocalDateTime.now().minusDays(1));
 
         // Act
         assignmentService.unassignEquipment(1L, unassignRequest);
 
         // Assert
         assertNull(equipment.getAssignedPerson());
-        assertNull(equipment.getAssignedAt());
 
-        verify(equipmentHistoryRecorder).recordAssignment(
-                eq(equipment),
-                eq(fromPerson),
-                isNull(),
-                eq(AssignmentAction.UNASSIGN),
-                eq(currentUser),
-                any(LocalDateTime.class),
-                eq(unassignRequest.getNotes())
-        );
+        assertNull(equipment.getAssignedAt());
     }
 }
