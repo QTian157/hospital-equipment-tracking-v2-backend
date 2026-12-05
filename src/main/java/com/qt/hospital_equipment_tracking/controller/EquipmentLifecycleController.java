@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 @RestController
 @RequestMapping("/api/equipment")
 public class EquipmentLifecycleController {
@@ -22,6 +24,7 @@ public class EquipmentLifecycleController {
         this.equipmentLifecycleService = equipmentLifecycleService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/start-use")
     public ResponseEntity<EquipmentDetailResponse> startUse(
             @PathVariable Long id,
@@ -31,6 +34,7 @@ public class EquipmentLifecycleController {
                 equipmentLifecycleService.startUse(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/end-use")
     public ResponseEntity<EquipmentDetailResponse> endUse(
             @PathVariable Long id,
@@ -40,6 +44,7 @@ public class EquipmentLifecycleController {
                 equipmentLifecycleService.endUse(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/report-contamination")
     public ResponseEntity<EquipmentDetailResponse> reportContamination(
             @PathVariable Long id,
@@ -49,6 +54,7 @@ public class EquipmentLifecycleController {
                 equipmentLifecycleService.reportContamination(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/start-cleaning")
     public ResponseEntity<EquipmentDetailResponse> startCleaning(
             @PathVariable Long id,
@@ -58,6 +64,7 @@ public class EquipmentLifecycleController {
                 equipmentLifecycleService.startCleaning(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/complete-cleaning")
     public ResponseEntity<EquipmentDetailResponse> completeCleaning(
             @PathVariable Long id,
@@ -67,6 +74,7 @@ public class EquipmentLifecycleController {
                 equipmentLifecycleService.completeCleaning(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/cancel-cleaning")
     public ResponseEntity<EquipmentDetailResponse> cancelCleaning(
             @PathVariable Long id,

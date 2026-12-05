@@ -9,6 +9,7 @@ import com.qt.hospital_equipment_tracking.service.MaintenanceService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,6 +54,7 @@ public class MaintenanceController {
 
     // Maintenance CRUD API
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping
     public ResponseEntity<MaintenanceDetailResponse> createMaintenance(@Valid @RequestBody CreateMaintenanceRequest request) {
 
@@ -61,6 +63,7 @@ public class MaintenanceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PutMapping("/{id}")
     public ResponseEntity<MaintenanceDetailResponse> updateMaintenance(
             @PathVariable Long id,
@@ -69,6 +72,7 @@ public class MaintenanceController {
         return ResponseEntity.ok(maintenanceService.updateMaintenance(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMaintenance(
             @PathVariable Long id) {
@@ -80,6 +84,7 @@ public class MaintenanceController {
 
     // Maintenance Lifecycle API
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/start")
     public ResponseEntity<MaintenanceDetailResponse> startMaintenance(
             @PathVariable Long id,
@@ -89,6 +94,7 @@ public class MaintenanceController {
                 maintenanceService.startMaintenance(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/complete")
     public ResponseEntity<MaintenanceDetailResponse> completeMaintenance(
             @PathVariable Long id,
@@ -97,6 +103,7 @@ public class MaintenanceController {
         return ResponseEntity.ok(maintenanceService.completeMaintenance(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/cancel")
     public ResponseEntity<MaintenanceDetailResponse> cancelMaintenance(
             @PathVariable Long id,

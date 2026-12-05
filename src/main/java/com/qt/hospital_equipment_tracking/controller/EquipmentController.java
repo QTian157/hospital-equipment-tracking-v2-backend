@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 @RestController
 @RequestMapping("/api/equipment")
 public class EquipmentController {
@@ -58,6 +60,7 @@ public class EquipmentController {
         return ResponseEntity.ok(equipmentService.getEquipmentById(id));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping
     public ResponseEntity<EquipmentDetailResponse> createEquipment(
             @Valid @RequestBody CreateEquipmentRequest request) {
@@ -67,6 +70,7 @@ public class EquipmentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PutMapping("/{id}")
     public ResponseEntity<EquipmentDetailResponse> updateEquipment(
             @PathVariable Long id,
@@ -75,6 +79,7 @@ public class EquipmentController {
         return ResponseEntity.ok(equipmentService.updateEquipment(id, request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEquipment(
             @PathVariable Long id) {
@@ -86,12 +91,15 @@ public class EquipmentController {
 
     // Equipment Movement API
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/movements")
     public ResponseEntity<EquipmentDetailResponse> moveEquipment(
             @PathVariable Long id,
             @Valid @RequestBody MovementRequest request){
         return ResponseEntity.ok(equipmentMovementService.moveEquipment(id, request));
     }
+
+
     @GetMapping("/{id}/movements")
     public ResponseEntity<List<EquipmentMovementHistoryResponse>> getMovementHistory(
             @PathVariable Long id) {
@@ -102,6 +110,7 @@ public class EquipmentController {
 
     // Equipment Assignment API
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/assignments")
     public ResponseEntity<EquipmentDetailResponse> assignEquipment(
             @PathVariable Long id,
@@ -110,6 +119,7 @@ public class EquipmentController {
         return ResponseEntity.ok(equipmentAssignmentService.assignEquipment(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/reassign")
     public ResponseEntity<EquipmentDetailResponse> reassignEquipment(
             @PathVariable Long id,
@@ -118,6 +128,7 @@ public class EquipmentController {
         return ResponseEntity.ok(equipmentAssignmentService.reassignEquipment(id, request));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @PostMapping("/{id}/unassign")
     public ResponseEntity<EquipmentDetailResponse> unassignEquipment(
             @PathVariable Long id,
