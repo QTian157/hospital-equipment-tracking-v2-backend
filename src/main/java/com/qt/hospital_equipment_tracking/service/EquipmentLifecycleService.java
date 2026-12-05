@@ -16,6 +16,12 @@ import com.qt.hospital_equipment_tracking.service.support.EquipmentHistoryRecord
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.qt.hospital_equipment_tracking.dto.response.EquipmentStatusHistoryResponse;
+import com.qt.hospital_equipment_tracking.mapper.EquipmentStatusHistoryMapper;
+import com.qt.hospital_equipment_tracking.repository.EquipmentStatusHistoryRepository;
+
+import java.util.List;
+
 import java.time.LocalDateTime;
 
 @Service
@@ -27,19 +33,25 @@ public class EquipmentLifecycleService {
     private final EquipmentHistoryRecorder equipmentHistoryRecorder;
     private final CurrentUserProvider currentUserProvider;
     private final EquipmentService equipmentService;
+    private final EquipmentStatusHistoryRepository statusHistoryRepository;
+    private final EquipmentStatusHistoryMapper statusHistoryMapper;
 
     public EquipmentLifecycleService(
             EquipmentRepository equipmentRepository,
             EntityLookup entityLookup,
             EquipmentHistoryRecorder equipmentHistoryRecorder,
             CurrentUserProvider currentUserProvider,
-            EquipmentService equipmentService) {
+            EquipmentService equipmentService,
+            EquipmentStatusHistoryRepository statusHistoryRepository,
+            EquipmentStatusHistoryMapper statusHistoryMapper) {
 
         this.equipmentRepository = equipmentRepository;
         this.entityLookup = entityLookup;
         this.equipmentHistoryRecorder = equipmentHistoryRecorder;
         this.currentUserProvider = currentUserProvider;
         this.equipmentService = equipmentService;
+        this.statusHistoryRepository = statusHistoryRepository;
+        this.statusHistoryMapper = statusHistoryMapper;
     }
 
     public EquipmentDetailResponse startUse(Long id, LifecycleActionRequest request){
@@ -297,6 +309,17 @@ public class EquipmentLifecycleService {
 
         // 8. Return updated equipment
         return equipmentService.getEquipmentById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EquipmentStatusHistoryResponse> getStatusHistory(Long equipmentId) {
+        entityLookup.getEquipmentOrThrow(equipmentId);
+
+        return statusHistoryRepository
+                .findByEquipmentIdOrderByChangedAtDesc(equipmentId)
+                .stream()
+                .map(statusHistoryMapper::toResponse)
+                .toList();
     }
 
 

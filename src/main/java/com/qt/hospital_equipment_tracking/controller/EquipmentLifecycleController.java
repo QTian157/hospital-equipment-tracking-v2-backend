@@ -4,6 +4,9 @@ import com.qt.hospital_equipment_tracking.dto.request.LifecycleActionRequest;
 import com.qt.hospital_equipment_tracking.dto.response.EquipmentDetailResponse;
 import com.qt.hospital_equipment_tracking.service.EquipmentLifecycleService;
 
+import com.qt.hospital_equipment_tracking.dto.response.EquipmentStatusHistoryResponse;
+import java.util.List;
+
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -71,5 +74,12 @@ public class EquipmentLifecycleController {
 
         return ResponseEntity.ok(
                 equipmentLifecycleService.cancelCleaning(id, request));
+    }
+
+    @GetMapping("/{id}/status-history")
+    public ResponseEntity<List<EquipmentStatusHistoryResponse>> getStatusHistory(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(equipmentLifecycleService.getStatusHistory(id));
     }
 }
