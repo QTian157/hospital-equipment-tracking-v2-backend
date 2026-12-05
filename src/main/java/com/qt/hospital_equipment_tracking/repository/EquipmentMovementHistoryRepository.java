@@ -10,4 +10,6 @@ public interface EquipmentMovementHistoryRepository extends JpaRepository<Equipm
     List<EquipmentMovementHistory> findByEquipmentIdOrderByMovedAtDesc(Long equipmentId);
 
     boolean existsByEquipmentId(Long id);
+
+    List<EquipmentMovementHistory> findTop10ByOrderByMovedAtDesc();
 }

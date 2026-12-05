@@ -10,4 +10,6 @@ public interface EquipmentStatusHistoryRepository extends JpaRepository<Equipmen
     List<EquipmentStatusHistory> findByEquipmentIdOrderByChangedAtDesc(Long equipmentId);
 
     boolean existsByEquipmentId(Long id);
+
+    List<EquipmentStatusHistory> findTop10ByOrderByChangedAtDesc();
 }

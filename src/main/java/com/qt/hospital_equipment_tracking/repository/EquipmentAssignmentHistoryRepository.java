@@ -10,4 +10,6 @@ public interface EquipmentAssignmentHistoryRepository extends JpaRepository<Equi
     List<EquipmentAssignmentHistory> findByEquipmentIdOrderByChangedAtDesc(Long equipmentId);
 
     boolean existsByEquipmentId(Long id);
+
+    List<EquipmentAssignmentHistory> findTop10ByOrderByChangedAtDesc();
 }
