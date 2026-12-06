@@ -34,13 +34,25 @@ export const AuthProvider = ({ children }) => {
         setAuth(null);
     };
 
-    const isAuthenticated = Boolean(auth?.token);
+    const isAuthenticated = auth !== null && Boolean(auth.token);
+
+    const isAdmin = isAuthenticated && auth.userRole === 'ADMIN';
+    const isStaff = isAuthenticated && auth.userRole === 'STAFF';
+    const isGuest = isAuthenticated && auth.userRole === 'GUEST';
+
+    const canEdit = isAdmin || isStaff;
+    const canDelete = isAdmin;
 
     return (
         <AuthContext.Provider
             value={{
                 auth,
                 isAuthenticated,
+                isAdmin,
+                isStaff,
+                isGuest,
+                canEdit,
+                canDelete,
                 login,
                 register,
                 logout,
