@@ -1,0 +1,64 @@
+.equipment-layout{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.equipment-layout form {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.equipment-layout .input,
+.equipment-layout .select{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-right: 20px;
+
+}
+
+
+
+
+.equipment-layout input,
+.equipment-layout select{
+    margin-left: 10px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+}
+
+#search-button{
+    margin-left: 60px;
+}
+#clear-filters-button{
+    margin-left: 20px;
+}
+
+.primary-button{
+    font-size: 16px;
+    font-weight: 600;
+
+}
+.primary-button:hover {
+    background-color: #26734A;
+}
+.secondary-button {
+    background-color: white;
+    color: #2E8B57;
+    border: 1px solid #2E8B57;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.secondary-button:hover {
+    background-color: #F3F6F4;
+}
+
