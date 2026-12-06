@@ -15,6 +15,10 @@ import EquipmentAddPage from './components/pages/equipment/EquipmentAddPage'
 import Equipment from './classes/Equipment';
 import MaintenanceRecord from './classes/MaintenanceRecord';
 
+import { useAuth } from '@context/AuthContext';
+import LoginPage from '@components/pages/auth/LoginPage';
+import RegisterPage from '@components/pages/auth/RegisterPage';
+
 
 const parseJSONText = (rawText, dataName) => {
   try{
@@ -33,10 +37,13 @@ function App() {
 
   const [maintenanceRecords, setMaintenanceRecords] = useState(null);
   const [maintenanceError, setMaintenanceError] = useState(null);
+
+  const { isAuthenticated } = useAuth();
   
   // useEffect(callback, dependencies);
   // callback: 1. cleanup function or 2. no return
   useEffect(()=>{
+    if (!isAuthenticated) return;
     const fetchEquipmentList = async ()=>{
       let equipmentList = [];
       try{
@@ -81,10 +88,11 @@ function App() {
     }
     // call fetch()
     fetchEquipmentList();
-  }, [])
+  }, [isAuthenticated])
 
 
   useEffect(()=>{
+    if (!isAuthenticated) return;
     const fetchMaintenanceRecord = async () => {
       let maintenanceRecords = [];
       try{
@@ -126,7 +134,7 @@ function App() {
       }
     }
     fetchMaintenanceRecord();
-  },[])
+  },[isAuthenticated])
 
     useEffect(()=>{
     if(isLoading && equipmentList != null && maintenanceRecords != null) {
@@ -134,87 +142,92 @@ function App() {
     }
   }, [isLoading, equipmentList, maintenanceRecords])
 
-
-
   return (
-    <div id="body-container">
-      <Header />
+    !isAuthenticated ? (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    ) : (
+      <div id="body-container">
+        <Header />
 
-      <div className="page-container">
-        <Sidebar />
-        
-        <Routes>
-          <Route 
-            path="/" 
-            element={ 
-              <DashboardPage 
-                equipmentList={equipmentList}
-                isLoading={isLoading} 
-                equipListError={equipListError}
-              />}
-          />
-          <Route 
-            path="/equipmentList" 
-            element={
-              <EquipmentListPage 
-                equipmentList={equipmentList} 
-                isLoading={isLoading} 
-                equipListError={equipListError}
-              />
-            }
-          />
-          <Route path="/about" element={ <AboutPage />}/>
-          <Route 
-            path="/equipment/details/:id" 
-            element={
-              <EquipmentDetailPage 
-                equipmentList={equipmentList}
-                isLoading={isLoading}
-                equipListError={equipListError}
-                setEquipmentList={setEquipmentList}
-                maintenanceRecords={maintenanceRecords}
-                setMaintenanceRecords={setMaintenanceRecords}
-                maintenanceError={maintenanceError}
-              />
-            } 
-          />
-          <Route 
-            path="/equipment/details/:id/edit" 
-            element={
-              <EquipmentEditPage 
-                equipmentList={equipmentList}
-                isLoading={isLoading}
-                equipListError={equipListError}
-                setEquipmentList={setEquipmentList}
-                maintenanceRecords={maintenanceRecords}
-                setMaintenanceRecords={setMaintenanceRecords}
-              />
-              
-            } 
-          
-          />
+        <div className="page-container">
+          <Sidebar />
 
-          <Route 
-            path="/equipment/add" 
-            element={
-              <EquipmentAddPage 
-                equipmentList={equipmentList}
-                isLoading={isLoading}
-                equipListError={equipListError}
-                setEquipmentList={setEquipmentList}
-              />
-              
-            } 
-          
-          />
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
+          <Routes>
+            <Route 
+              path="/" 
+              element={ 
+                <DashboardPage 
+                  equipmentList={equipmentList}
+                  isLoading={isLoading} 
+                  equipListError={equipListError}
+                />}
+            />
+            <Route 
+              path="/equipmentList" 
+              element={
+                <EquipmentListPage 
+                  equipmentList={equipmentList} 
+                  isLoading={isLoading} 
+                  equipListError={equipListError}
+                />
+              }
+            />
+            <Route path="/about" element={ <AboutPage />}/>
+            <Route 
+              path="/equipment/details/:id" 
+              element={
+                <EquipmentDetailPage 
+                  equipmentList={equipmentList}
+                  isLoading={isLoading}
+                  equipListError={equipListError}
+                  setEquipmentList={setEquipmentList}
+                  maintenanceRecords={maintenanceRecords}
+                  setMaintenanceRecords={setMaintenanceRecords}
+                  maintenanceError={maintenanceError}
+                />
+              } 
+            />
+            <Route 
+              path="/equipment/details/:id/edit" 
+              element={
+                <EquipmentEditPage 
+                  equipmentList={equipmentList}
+                  isLoading={isLoading}
+                  equipListError={equipListError}
+                  setEquipmentList={setEquipmentList}
+                  maintenanceRecords={maintenanceRecords}
+                  setMaintenanceRecords={setMaintenanceRecords}
+                />
+                
+              } 
+            
+            />
 
+            <Route 
+              path="/equipment/add" 
+              element={
+                <EquipmentAddPage 
+                  equipmentList={equipmentList}
+                  isLoading={isLoading}
+                  equipListError={equipListError}
+                  setEquipmentList={setEquipmentList}
+                />
+                
+              } 
+            
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
 
+        <Footer />
       </div>
-      <Footer />
-    </div>
-  )
+    )
+  );
 }
 
 export default App
