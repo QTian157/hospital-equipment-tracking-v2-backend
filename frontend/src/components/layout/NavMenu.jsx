@@ -1,27 +1,24 @@
-import {Link} from 'react-router'
+import { DynamicNavLink } from './DynamicNavLink';
 
 export const NavMenu = () =>{
+
+    const links = [
+        { id: 1, to: '/', label: 'Overview' },
+        { id: 2, to: '/equipmentList', label: 'Equipment' },
+        { id: 3, to: '/about', label: 'About' }
+    ];
+
     return (
         <nav>
             <ul className="nav-menu">
-                <li>
-                    <Link className="link" to="/">
-                        Dashboard
-                    </Link>
-                </li>
-                <li>
-                    <Link className="link" to="/equipmentList">
-                        Equipment
-                    </Link>
-                </li>
-                <li>
-                    <Link className="link" to="/about">
-                        About
-                    </Link>
-                </li>
-
+                {links.map(link => (
+                    <li key={link.id}>
+                        <DynamicNavLink to={link.to}>
+                            {link.label}
+                        </DynamicNavLink>
+                    </li>
+                ))}
             </ul>
         </nav>
-
-    )
+    );
 }

@@ -59,3 +59,93 @@ aside {
         display: block;
     }
 }
+
+
+/* Header */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-lg);
+
+    background-color: var(--background-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 32px;
+}
+
+/* Brand */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-md);
+}
+
+.brand-name {
+    font-family: var(--title-font);
+    font-size: 1.75rem;
+    color: var(--heading-color);
+    font-weight: 600;
+}
+
+.brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--muted-text-color);
+}
+
+/* Navigation */
+
+.app-header .nav-menu {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--gap-lg);
+}
+
+.app-header .link {
+    color: var(--muted-text-color);
+    font-size: 0.9rem;
+    text-decoration: none;
+    padding-bottom: 8px;
+    border-bottom: 2px solid transparent;
+}
+
+.app-header .link:hover,
+.app-header .active-link {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+/* User Account */
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+}
+
+.user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+
+    background-color: var(--primary-color);
+    color: var(--surface-color);
+    font-weight: 600;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    color: var(--text-color);
+    font-size: 0.85rem;
+}
+
+.user-role {
+    font-size: 0.7rem;
+    color: var(--muted-text-color);
+}

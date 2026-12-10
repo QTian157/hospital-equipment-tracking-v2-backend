@@ -34,7 +34,7 @@ const LoginPage = () => {
         <div className="auth-page">
 
             <div className="auth-visual">
-                <div className="auth-brand">folio.</div>
+                <div className="auth-brand">MedAsset</div>
 
                 <div className="auth-intro">
                     <h1>Hospital Equipment Tracking</h1>
