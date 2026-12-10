@@ -1,3 +1,39 @@
+/* Buttons */
+
+button {
+    background-color: var(--surface-color);
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    padding: 8px 16px;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+
+    font-size: var(--default-font-size);
+    font-weight: 600;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button:hover {
+    background-color: var(--background-color);
+}
+
+/* Text Links */
+
+.text-link {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.text-link:hover {
+    color: var(--primary-color-hover);
+    text-decoration: underline;
+}
+
+
 .card {
     color: #1F2937; 
     background-color: white;
