@@ -62,28 +62,48 @@ const {
     return (
         <main className="dashboard-content">
 
-            <EquipmentOverview
-                equipmentSummary={equipmentSummary}
-                readinessPercentage={readinessPercentage}
-            />
+            <div className="dashboard-grid">
 
-            <LifecycleOverview
-                usageCounts={usageCounts}
-                cleaningCounts={cleaningCounts}
-                repairCounts={repairCounts}
-                total={equipmentSummary.total}
-            />
-            <EquipmentDistribution
-                title="Equipment by Type"
-                counts={typeCounts}
-                total={equipmentSummary.total}
-            />
+                <div className="dashboard-left">
 
-            <NeedsAttention
-                cleaningCounts={cleaningCounts}
-                repairCounts={repairCounts}
-                maintenanceSummary={maintenanceSummary}
-            />
+                    <EquipmentOverview
+                        equipmentSummary={equipmentSummary}
+                        readinessPercentage={readinessPercentage}
+                    />
+
+                    <NeedsAttention
+                        cleaningCounts={cleaningCounts}
+                        repairCounts={repairCounts}
+                        maintenanceSummary={maintenanceSummary}
+                    />
+
+                </div>
+
+                <div className="dashboard-right">
+
+                    <LifecycleOverview
+                        usageCounts={usageCounts}
+                        cleaningCounts={cleaningCounts}
+                        repairCounts={repairCounts}
+                        total={equipmentSummary.total}
+                    />
+
+                    <EquipmentDistribution
+                        title="Equipment by Department"
+                        counts={departmentCounts}
+                        total={equipmentSummary.total}
+                        showBar={true}
+                    />
+
+                    <EquipmentDistribution
+                        title="Equipment by Type"
+                        counts={typeCounts}
+                        total={equipmentSummary.total}
+                    />
+
+                </div>
+
+            </div>
 
             <RecentActivity activities={recentActivities} />
 

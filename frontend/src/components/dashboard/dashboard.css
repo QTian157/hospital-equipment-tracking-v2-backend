@@ -1,3 +1,29 @@
+/*
+   Dashboard Layout
+*/
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 40px;
+}
+
+.dashboard-left,
+.dashboard-right {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+}
+
+.dashboard-right {
+    padding-top: 24px;
+}
+
+.recent-activity {
+    margin-top: 40px;
+}
+
 /* 
    Equipment Overview
  */
