@@ -157,6 +157,14 @@ const EquipmentListPage = () =>{
         setQuery({ ...initialQuery });
     }
 
+    // Pagination
+    const handlePageChange = (newPage) => {
+        setQuery((prevQuery) => ({
+            ...prevQuery,
+            page: newPage
+        }));
+    };
+
 
     if (isLoading) {
         return (<LoadingPage dataName={'equipmentList'}/>)
@@ -326,6 +334,35 @@ const EquipmentListPage = () =>{
                     </div>
                 ) : (
                     <EquipmentTable equipmentList={equipmentList} />
+                )}
+                {equipmentPage?.totalPages > 1 && (
+                    <div className="equipment-pagination">
+
+                        <Button
+                            id="previous-page"
+                            label="Previous"
+                            classes="secondary-button"
+                            disabled={equipmentPage.first}
+                            handleClick={() =>
+                                handlePageChange(equipmentPage.page - 1)
+                            }
+                        />
+
+                        <span>
+                            Page {equipmentPage.page + 1} of {equipmentPage.totalPages}
+                        </span>
+
+                        <Button
+                            id="next-page"
+                            label="Next"
+                            classes="secondary-button"
+                            disabled={equipmentPage.last}
+                            handleClick={() =>
+                                handlePageChange(equipmentPage.page + 1)
+                            }
+                        />
+
+                    </div>
                 )}
             </div>
         </main>
