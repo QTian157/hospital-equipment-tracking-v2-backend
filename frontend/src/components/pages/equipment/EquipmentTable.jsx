@@ -5,12 +5,13 @@ const EquipmentTable = ({equipmentList})=>{
         <table className="equipment-table">
             <thead>
                 <tr>
-                    <th>NAME</th>
-                    <th>ASSET TAG</th>
-                    <th>STATUS</th>
-                    <th>DEPARTMENT</th>
-                    <th>ROOM</th>
-                    <th>MOBILE</th>
+                    <th>EQUIPMENT</th>
+                    <th>OWNING DEPARTMENT</th>
+                    <th>CURRENT LOCATION</th>
+                    <th>MOBILITY</th>
+                    <th>LIFECYCLE</th>
+                    <th>AVAILABILITY</th>
+                    <th>ASSIGNED TO</th>
                     <th>ACTION</th>
                 </tr>
             </thead>

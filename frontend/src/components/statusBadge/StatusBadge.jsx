@@ -1,8 +1,17 @@
 const StatusBadge = ({status})=>{
-    const currensStatus = status.toLowerCase().replaceAll(" ","-");
+        if (!status) {
+        return null;
+    }
+
+    const statusClass = status
+        .toLowerCase()
+        .replaceAll("_", "-")
+        .replaceAll(" ", "-");
+
+    const statusLabel = status.replaceAll("_", " ");
     return (
-        <span className={`status-badge ${currensStatus}`}>
-            {status}
+        <span className={`status-badge ${statusClass}`}>
+            {statusLabel}
         </span>
     )
 }
