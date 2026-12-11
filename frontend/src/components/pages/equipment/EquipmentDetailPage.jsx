@@ -2,22 +2,30 @@ import { useNavigate, useParams } from 'react-router';
 import ErrorPage from '../ErrorPage';
 import GoBack from '../../common/GoBack';
 import LoadingPage from '../LoadingPage';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import EquipDeleteConfirmation from './EquipDeleteConfirmation.jsx'
 
 import Button from '../../forms/inputs/Button.jsx'
 import equipmentImages from "../../../mockData/equipmentImages.js";
 
+import * as equipmentService from '@services/equipmentService';
+import { useAuth } from '@context/AuthContext';
+import StatusBadge from '../../statusBadge/StatusBadge.jsx';
+import DetailSection from './DetailSection.jsx';
 
-const EquipmentDetailPage = ({equipmentList, isLoading, equipListError, setEquipmentList, maintenanceRecords,maintenanceError})=>{
+
+const EquipmentDetailPage = ()=>{
 
     const {id} = useParams();
 
     const navigate = useNavigate();
 
-    const handleGoToDashboardPage = () => {
-        navigate('/');
-    };
+    const { canEdit, canDelete } = useAuth();
+
+    const [equip, setEquip] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+
 
     const handleGoToEquipmentListPage = () => {
         navigate('/equipmentList');
@@ -32,110 +40,222 @@ const EquipmentDetailPage = ({equipmentList, isLoading, equipListError, setEquip
 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     
+    useEffect(() => {
 
+        const fetchEquipment = async () => {
+
+            setIsLoading(true);
+            setError(null);
+
+            try {
+                const data = await equipmentService.getEquipmentById(id);
+                setEquip(data);
+
+            } catch (error) {
+                setError(
+                    error.response?.data?.message || error.message
+                );
+
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchEquipment();
+
+    }, [id]);
+    
     if (isLoading){
         return (<LoadingPage dataName={'equipmentDetail'}/>)
-    }else if(equipListError){
-        // all equipment list error -> go back to dashboard page
+    }
+    
+    if (error || !equip) {
         return (
             <ErrorPage>
-                {equipListError}
-                <GoBack text={'Return Dashboard'} handleClick={handleGoToDashboardPage} />
+                <p>{error || "Sorry, that equipment does not exist!"}</p>
+                <GoBack
+                    text={'Back to Equipment List'}
+                    handleClick={handleGoToEquipmentListPage}
+                />
             </ErrorPage>
-        )
-    } else if (maintenanceError) {
-        return (
-            <ErrorPage>
-                {maintenanceError}
-                <GoBack text={'Return Dashboard'} handleClick={handleGoToDashboardPage} />
-            </ErrorPage>
-        )
-    }else {
-        const equip = equipmentList.find((equip)=> String(equip.id) === String(id));
-        if (!equip) {
-            // equipment not found -> go back to equipment List page
-            return(
-                <ErrorPage>
-                    <p>Sorry, that equipment does not exist!</p>
-                    <GoBack text={'View All Equipments'} handleClick={handleGoToEquipmentListPage} />
-                </ErrorPage>
-            );
-        } else {
-            const equipMaintenanceRecords = maintenanceRecords.filter((record) => String(record.equipmentId) === String(equip.id));
-            if (!equipMaintenanceRecords){
-                return (
-                    <div>
-                        <h2>No Records show up.</h2>
+        );
+    }
+
+    const equipmentInfo = [
+        { label: "Asset Tag", value: equip.assetTag },
+        { label: "Serial Number", value: equip.serialNumber },
+        { label: "Type", value: equip.type },
+        { label: "Category", value: equip.category },
+        { label: "Owning Department", value: equip.departmentName },
+        { label: "Requires Cleaning", value: equip.requiresCleaning ? "Yes" : "No" }
+    ];
+
+    const lifecycleInfo = [
+        { label: "Usage", value: <StatusBadge status={equip.usageStatus} /> },
+        { label: "Cleaning", value: <StatusBadge status={equip.cleaningStatus} /> },
+        { label: "Repair", value: <StatusBadge status={equip.repairStatus} /> }
+    ];
+
+    const locationInfo = [
+        { label: "Current Room", value: equip.currentRoomName || "—" },
+        { label: "Current Department", value: equip.currentRoomDepartmentName || "—" }
+    ];
+
+    const assignmentInfo = [
+        { label: "Assigned To", value: equip.assignedPersonName || "Unassigned" },
+        { label: "Assigned At", value: equip.assignedAt || "—" }
+    ];
+
+    const maintenanceInfo = [
+        { label: "Last Maintenance", value: equip.lastMaintenanceAt || "—" },
+        { label: "Next Scheduled", value: equip.nextScheduledAt || "—" }
+    ];
+
+    return (
+        <main>
+            <div className="main-content equipment-detail">
+
+                {/* Navigation and CRUD Actions */}
+
+                <div className="detail-toolbar">
+
+                    <GoBack
+                        text="Back to Equipment List"
+                        handleClick={handleGoToEquipmentListPage}
+                    />
+
+                    <div className="detail-buttons">
+
+                        {canEdit && (
+                            <Button
+                                id="edit-equip"
+                                label="Edit Equipment"
+                                handleClick={handleGoToEquipmentEditPage}
+                            />
+                        )}
+
+                        {canDelete && (
+                            <Button
+                                id="delete-equip"
+                                label="Delete Equipment"
+                                handleClick={handleShowDeleteModal}
+                            />
+                        )}
+
                     </div>
-                )
-            }
-            return(
-                <main>
-                    <div className="main-content">
-                        <h1>
-                            Equipment Detail
-                        </h1>
-                        <div className="detail-info">
-                            <p> NAME: {equip.name}</p>
-                            <p> ASSET TAG: {equip.assetTag}</p>
-                            <p> STATUS: {equip.status}</p>
-                            <h3>EQUIPMENT DETAIL INFORMATION</h3>
-                            <p> TYPE: {equip.type}</p>
-                            <p> CATEGORY: {equip.category}</p>
-                            <p> SERIAL NUMBER: {equip.serialNumber}</p>
-                            <p> MOBILE: {equip.mobile ? "Mobile Equipment" : "Fixed Equipment"}</p>
-                            <h3>LOCATION</h3>
-                            <p> DEPARTMENT: {equip.department}</p>
-                            <p> ROOM: {equip.room}</p>
+                </div>
+
+                {/* Equipment Header */}
+
+                <div className="equipment-detail-header">
+
+                    <p className="dashboard-eyebrow">
+                        EQUIPMENT / {equip.assetTag}
+                    </p>
+
+                    <h1>{equip.name}<span>.</span></h1>
+
+                    <div className="equipment-header-status">
+
+                        <StatusBadge status={equip.availability} />
+
+                        <span className="equipment-mobility">
+                            {equip.mobile ? "Mobile Equipment" : "Fixed Equipment"}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {/* Upper Section */}
+
+                <div className="equipment-detail-upper">
+
+                    {/* Left Column */}
+
+                    <div className="equipment-detail-primary">
+
+                        <div className="equipment-profile">
+
                             <img
                                 className="equipment-image"
                                 src={equipmentImages[equip.type] || "/images/default-equipment.png"}
                                 alt={equip.name}
                             />
-                        </div>
-                        <div className="detail-buttons">
-                            <GoBack text={'Back to Equipment List'} handleClick={handleGoToEquipmentListPage} />
-                            <Button id="edit-equip" label={'Edit Equipment'} handleClick={handleGoToEquipmentEditPage} />
-                            <Button id="delete-equip" label={'Delete Equipment'} handleClick={handleShowDeleteModal} />
-                        </div>
 
-                        {showDeleteModal && 
-                            <EquipDeleteConfirmation 
-                                equip={equip} 
-                                equipmentList={equipmentList} 
-                                setEquipmentList={setEquipmentList}
-                                setShowDeleteModal={setShowDeleteModal}
-                            
+                            <DetailSection
+                                items={equipmentInfo}
+                                classes="equipment-basic-info"
                             />
-                        }
-                        <div className="maintenance-history">
-                            <h2>Maintenance History</h2>
-                            {equipMaintenanceRecords.length === 0 ?(
-                                <p>No maintenance records found.</p>
-                            ):(
-                                equipMaintenanceRecords.map((record)=>(
 
-                                <div className="maintenance-record" key={record.id}>
-                                    <p>Maintenance Type: {record.maintenanceType}</p>
-                                    <p>Status: {record.status}</p>
-                                    {record.status === "SCHEDULED" && (
-                                        <p>Scheduled:{record.scheduledDate}
-                                        </p>
-                                    )}
-                                    {record.status === "COMPLETED" && (
-                                        <p>Completed: {record.completedDate}</p>
-                                    )}
-                                    <p>Performance By: {record.performedBy}</p>
-                                    <p>Description: {record.description}</p>
-                                </div>
-                            ))
-                        )}
                         </div>
+
+                        <DetailSection
+                            title="Lifecycle & operations."
+                            items={lifecycleInfo}
+                            classes="equipment-lifecycle"
+                        />
+
                     </div>
-                </main>
-            )
-        }
-    }
-}
+
+                    {/* Right Column */}
+
+                    <div className="equipment-detail-sidebar">
+
+                        <DetailSection
+                            title="Current location."
+                            items={locationInfo}
+                            classes="equipment-location"
+                        />
+
+                        <DetailSection
+                            title="Responsibility."
+                            items={assignmentInfo}
+                            classes="equipment-assignment"
+                        />
+
+                    </div>
+
+                </div>
+
+                {/* Lower Section */}
+
+                <div className="equipment-detail-lower">
+
+                    <section className="equipment-maintenance">
+
+                        <DetailSection
+                            title="Maintenance."
+                            items={maintenanceInfo}
+                            classes="maintenance-summary"
+                        />
+
+                        <div className="maintenance-history">
+                            {/* Maintenance Records in the future */}
+                        </div>
+
+                    </section>
+
+                    <section className="equipment-history">
+                        <h3>Equipment history.</h3>
+                    </section>
+
+                </div>
+
+                {/* Delete Confirmation */}
+
+                {showDeleteModal && canDelete && (
+                    <EquipDeleteConfirmation
+                        equip={equip}
+                        setShowDeleteModal={setShowDeleteModal}
+                    />
+                )}
+
+            </div>
+        </main>
+    );
+};
+
+
 
 export default EquipmentDetailPage;

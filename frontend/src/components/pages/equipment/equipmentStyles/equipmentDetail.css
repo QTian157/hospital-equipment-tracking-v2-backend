@@ -1,56 +1,199 @@
-.detail-info {
-    margin-bottom: 20px;
+/*
+   Equipment Detail Layout
+*/
+
+.equipment-detail {
+    width: 100%;
+    min-width: 0;
 }
 
-.detail-info h3 {
-    margin-top: 20px;
-    margin-bottom: 10px;
+.equipment-detail-upper {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 0;
 }
 
+.equipment-detail-lower {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    padding: 32px 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.equipment-detail-primary {
+    min-width: 0;
+}
+
+.equipment-detail-sidebar {
+    min-width: 0;
+    padding-left: 32px;
+    border-left: 1px solid var(--border-color);
+}
+
+/*
+   Navigation and CRUD Actions
+*/
+
+.detail-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+}
 .detail-buttons {
     display: flex;
-    gap: 10px;
-    margin-bottom: 30px;
+    align-items: center;
+    gap: 12px;
+}
+
+/*
+   Equipment Header
+*/
+
+.equipment-detail-header {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+.equipment-detail-header h1 {
+    font-size: 48px;
+    margin: 12px 0;
+}
+
+.equipment-detail-header h1 span {
+    color: var(--primary-color);
+}
+
+.equipment-mobility {
+    font-size: 14px;
+    color: var(--muted-text-color);
+}
+.equipment-header-status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/*
+   Equipment Profile
+*/
+
+.equipment-profile {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 24px;
+    align-items: start;
+}
+.equipment-image {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+}
+
+.equipment-basic-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.detail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.detail-label {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detail-value {
+    font-size: 16px;
+}
+.equipment-basic-info .detail-field {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/*
+   Lifecycle and Operations
+*/
+
+.equipment-lifecycle {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.equipment-lifecycle h3 {
+    grid-column: 1 / 4;
+}
+
+.equipment-lifecycle .detail-field {
+    padding: 20px;
+    background-color: #eef0e5;
+    border-radius: 4px;
+}
+
+.detail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.detail-section h3,
+.equipment-history h3 {
+    font-size: 26px;
+    font-weight: 400;
+    margin: 0 0 16px;
+}
+
+/*
+   Current Location and Responsibility
+*/
+
+/*
+   Current Location and Responsibility
+*/
+
+.equipment-location {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.equipment-assignment {
+    padding-top: 24px;
+}
+
+.equipment-location .detail-field,
+.equipment-assignment .detail-field {
+    margin-bottom: 16px;
+}
+
+/*
+   Maintenance
+*/
+
+.maintenance-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.maintenance-summary h3 {
+    grid-column: 1 / 3;
 }
 
 .maintenance-history {
-    margin-top: 30px;
+    margin-top: 24px;
 }
 
-.maintenance-record {
-    border: 1px solid #D1D5DB;
-    padding: 15px;
-    margin-bottom: 15px;
-    background-color: white;
-     max-width: 800px;
-}
+/*
+   Equipment History
+*/
 
-.maintenance-record p {
-    margin: 5px 0;
-}
-
-#edit-equip-button{
-    background-color: #2E8B57;
-    color:white;
-}
-#delete-equip-button{
-    background-color: #8b2e2e;
-    color:white;
-    border: 1px solid #8b2e2e;
-}
-
-#edit-equip-button:hover{
-    background-color: #39a869;
-}
-#delete-equip-button:hover{
-    background-color: #6f2424;
-
-}
-
-.equipment-image {
-    margin-top: 25px;
-    margin-bottom: 25px;
-    width: 600px;
-    height: 440px;
-    object-fit: contain;
+.equipment-history {
+    padding-left: 32px;
+    border-left: 1px solid var(--border-color);
 }
