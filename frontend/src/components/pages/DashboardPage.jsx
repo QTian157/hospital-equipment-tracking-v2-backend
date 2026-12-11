@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 
 import DashboardCard from '../common/DashboardCard';
@@ -15,38 +14,26 @@ const DashboardPage = () => {
 
     useEffect(() => {
 
-        let cancelled = false;
-
         const fetchDashboard = async () => {
             setIsLoading(true);
 
             try {
                 const data = await dashboardService.getDashboard();
 
-                if (cancelled) return;
-
                 setDashboard(data);
 
             } catch (error) {
-                if (cancelled) return;
-
                 setError(
                     error.response?.data?.message ||
                     error.message
                 );
 
             } finally {
-                if (!cancelled) {
-                    setIsLoading(false);
-                }
+                setIsLoading(false);
             }
         };
 
         fetchDashboard();
-
-        return () => {
-            cancelled = true;
-        };
 
     }, []);
 
