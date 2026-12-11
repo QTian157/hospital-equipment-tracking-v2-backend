@@ -5,49 +5,40 @@ const RecentActivity = ({ activities }) => {
 
             <h2>Recent Activity</h2>
 
-            <table className="activity-table">
+            <div className="activity-list">
 
-                <thead>
-                    <tr>
-                        <th>Equipment</th>
-                        <th>Action</th>
-                        <th>Description</th>
-                        <th>Performed By</th>
-                        <th>Time</th>
-                    </tr>
-                </thead>
+                {activities.map(activity => (
 
-                <tbody>
+                    <div
+                        key={`${activity.sourceType}-${activity.sourceId}`}
+                        className="activity-item"
+                    >
 
-                    {activities.map(activity => (
-                        <tr key={`${activity.sourceType}-${activity.sourceId}`}>
+                        <strong className="activity-action">
+                            {activity.action}
+                        </strong>
 
-                            <td>
-                                <strong>
-                                    {activity.equipmentName}
-                                </strong>
+                        <span className="activity-asset-tag">
+                            {activity.equipmentAssetTag}
+                        </span>
 
-                                <span className="activity-asset-tag">
-                                    {activity.equipmentAssetTag}
-                                </span>
-                            </td>
+                        <span className="activity-description">
+                            {activity.description}
+                        </span>
 
-                            <td>{activity.action}</td>
+                        <span className="activity-actor">
+                            {activity.actorName}
+                        </span>
 
-                            <td>{activity.description}</td>
+                        <span className="activity-time">
+                            {new Date(activity.occurredAt).toLocaleString()}
+                        </span>
 
-                            <td>{activity.actorName}</td>
+                    </div>
 
-                            <td>
-                                {new Date(activity.occurredAt).toLocaleString()}
-                            </td>
+                ))}
 
-                        </tr>
-                    ))}
-
-                </tbody>
-
-            </table>
+            </div>
 
         </section>
     );
