@@ -1,74 +1,121 @@
-import DashboardCard from "../common/DashboardCard";
-import ErrorPage from "./ErrorPage";
-import LoadingPage from "./LoadingPage";
-import { useNavigate } from "react-router";
 
+import { useEffect, useState } from 'react';
 
-const DashboardPage = ({equipmentList, isLoading, equipListError}) =>{
-    const navigate = useNavigate();
-    
+import DashboardCard from '../common/DashboardCard';
+import ErrorPage from './ErrorPage';
+import LoadingPage from './LoadingPage';
+
+import * as dashboardService from '@services/dashboardService';
+
+const DashboardPage = () => {
+
+    const [dashboard, setDashboard] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+
+        let cancelled = false;
+
+        const fetchDashboard = async () => {
+            setIsLoading(true);
+
+            try {
+                const data = await dashboardService.getDashboard();
+
+                if (cancelled) return;
+
+                setDashboard(data);
+
+            } catch (error) {
+                if (cancelled) return;
+
+                setError(
+                    error.response?.data?.message ||
+                    error.message
+                );
+
+            } finally {
+                if (!cancelled) {
+                    setIsLoading(false);
+                }
+            }
+        };
+
+        fetchDashboard();
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, []);
+
     if (isLoading) {
-        return (<LoadingPage dataName={'equipmentList'}/>)
-    }else if (equipListError) {
-        return (
-        <ErrorPage>
-            {equipListError}
-        </ErrorPage>
-        )
+        return <LoadingPage dataName="dashboard" />;
     }
-   
-    const totalEquip = equipmentList.length;
-    const availableEquip = equipmentList.filter((e) => e.status === "AVAILABLE").length;
-    const inUseEquip = equipmentList.filter((e) => e.status === "IN USE").length;
-    const maintenanceEquip = equipmentList.filter((e) => e.status === "UNDER MAINTENANCE").length;
 
-    const handleGoToFilteredEquipmentList = (status)=>{
-        if (status) {
-            navigate(`/equipmentList?status=${status}`);
-        }else {
-            navigate('/equipmentList');
+    if (error) {
+        return <ErrorPage>{error}</ErrorPage>;
+    }
+
+    const { equipmentSummary, readinessPercentage } = dashboard;
+
+    const summaryItems = [
+        {
+            id: 'total',
+            title: 'Total',
+            number: equipmentSummary.total
+        },
+        {
+            id: 'available',
+            title: 'Available',
+            number: equipmentSummary.available
+        },
+        {
+            id: 'inUse',
+            title: 'In Use',
+            number: equipmentSummary.inUse
+        },
+        {
+            id: 'unavailable',
+            title: 'Unavailable',
+            number: equipmentSummary.unavailable
         }
-    }
+    ];
 
-    
     return (
-        <main>
+        <main className="dashboard-content">
 
-            <div className="dashboard-content">
-                <h1>Dashboard</h1>
-                <p className="dashboard-subtitle">
-                    Overview of current equipment status
-                </p>
-                <div className="dashboard-cards">
-                    <DashboardCard 
-                        title="Total" 
-                        number={totalEquip}
-                        clickable={true}
-                        handleClick={()=>handleGoToFilteredEquipmentList()}
-                    />
-                    <DashboardCard 
-                        title="Available" 
-                        number={availableEquip}
-                        clickable={true}
-                        handleClick={() => handleGoToFilteredEquipmentList("AVAILABLE")}
-                    />
-                    <DashboardCard 
-                        title="In Use" 
-                        number={inUseEquip}
-                        clickable={true}
-                        handleClick={() => handleGoToFilteredEquipmentList("IN USE")}
-                    
-                    />
-                    <DashboardCard 
-                        title="Under Maintenance" 
-                        number={maintenanceEquip}
-                        clickable={true}
-                        handleClick={() => handleGoToFilteredEquipmentList("UNDER MAINTENANCE")}
-                    />
-                </div>
+            <h1>Equipment Operations.</h1>
+
+            <p className="dashboard-subtitle">
+                Real-time readiness, lifecycle status,
+                and operational priorities.
+            </p>
+
+            <h2>Operational Readiness</h2>
+
+            <div>
+                {readinessPercentage.toFixed(1)}%
             </div>
+
+            <p>
+                {equipmentSummary.available} of {equipmentSummary.total}
+                {' '}assets ready for use
+            </p>
+
+            <div className="dashboard-cards">
+                {summaryItems.map(item => (
+                    <DashboardCard
+                        key={item.id}
+                        title={item.title}
+                        number={item.number}
+                    />
+                ))}
+            </div>
+
         </main>
-    )
-}
+    );
+};
 
 export default DashboardPage;
