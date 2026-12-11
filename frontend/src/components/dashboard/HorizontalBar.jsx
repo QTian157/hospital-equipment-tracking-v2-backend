@@ -1,22 +1,22 @@
-const LifecycleBar = ({ title, items, total, percentage }) => {
+const HorizontalBar = ({ title, items, total, displayValue }) => {
 
     const getPercentage = (number) => {
         return total === 0 ? 0 : number / total * 100;
     };
 
     return (
-        <div className="lifecycle-row">
+        <div className="horizontal-bar-row">
 
-            <span className="lifecycle-label">
+            <span className="horizontal-bar-label">
                 {title}
             </span>
 
-            <div className="lifecycle-track">
+            <div className="horizontal-bar-track">
 
                 {items.map(item => (
                     <div
                         key={item.id}
-                        className={`lifecycle-segment ${item.id}`}
+                        className={`horizontal-bar-segment ${item.id}`}
                         style={{
                             width: `${getPercentage(item.number)}%`
                         }}
@@ -26,12 +26,12 @@ const LifecycleBar = ({ title, items, total, percentage }) => {
 
             </div>
 
-            <span className="lifecycle-percentage">
-                {percentage.toFixed(1)}%
+            <span className="horizontal-bar-value">
+                {displayValue}
             </span>
 
         </div>
     );
 };
 
-export default LifecycleBar;
+export default HorizontalBar;

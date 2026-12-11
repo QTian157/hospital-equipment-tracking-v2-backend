@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 
-import EquipmentOverview from '../dashboard/EquipmentOverview';
 import ErrorPage from './ErrorPage';
 import LoadingPage from './LoadingPage';
 
 import * as dashboardService from '@services/dashboardService';
 
+import EquipmentOverview from '../dashboard/EquipmentOverview';
 import LifecycleOverview from '../dashboard/LifecycleOverview';
+import EquipmentDistribution from '../dashboard/EquipmentDistribution';
+
 
 const DashboardPage = () => {
 
@@ -47,12 +49,11 @@ const DashboardPage = () => {
         return <ErrorPage>{error}</ErrorPage>;
     }
 
-    const {
-    equipmentSummary,
-    readinessPercentage,
-    usageCounts,
-    cleaningCounts,
-    repairCounts
+const {
+    equipmentSummary, readinessPercentage,
+    usageCounts, cleaningCounts, repairCounts,
+    departmentCounts, typeCounts,
+    maintenanceSummary
 } = dashboard;
 
     return (
@@ -67,6 +68,11 @@ const DashboardPage = () => {
                 usageCounts={usageCounts}
                 cleaningCounts={cleaningCounts}
                 repairCounts={repairCounts}
+                total={equipmentSummary.total}
+            />
+            <EquipmentDistribution
+                title="Equipment by Type"
+                counts={typeCounts}
                 total={equipmentSummary.total}
             />
 

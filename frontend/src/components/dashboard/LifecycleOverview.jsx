@@ -1,4 +1,4 @@
-import LifecycleBar from './LifecycleBar';
+import HorizontalBar from './HorizontalBar';
 
 const LifecycleOverview = ({
     usageCounts,
@@ -88,12 +88,12 @@ const LifecycleOverview = ({
             <h2>Lifecycle Overview</h2>
 
             {lifecycleItems.map(item => (
-                <LifecycleBar
+                <HorizontalBar
                     key={item.id}
                     title={item.title}
                     items={item.items}
                     total={total}
-                    percentage={item.percentage}
+                    displayValue={`${item.percentage.toFixed(1)}%`}
                 />
             ))}
 
