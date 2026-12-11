@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 const NeedsAttention = ({
     cleaningCounts,
     repairCounts,
@@ -8,17 +10,20 @@ const NeedsAttention = ({
         {
             id: 'dirty',
             title: 'Awaiting Cleaning',
-            number: cleaningCounts.DIRTY || 0
+            number: cleaningCounts.DIRTY || 0,
+            path: '/equipmentList?cleaningStatus=DIRTY'
         },
         {
             id: 'inCleaning',
             title: 'Cleaning in Progress',
-            number: cleaningCounts.IN_CLEANING || 0
+            number: cleaningCounts.IN_CLEANING || 0,
+            path: '/equipmentList?cleaningStatus=IN_CLEANING'
         },
         {
             id: 'inRepair',
             title: 'Under Repair',
-            number: repairCounts.IN_REPAIR || 0
+            number: repairCounts.IN_REPAIR || 0,
+            path: '/equipmentList?repairStatus=IN_REPAIR'
         },
         {
             id: 'upcoming',
@@ -39,22 +44,41 @@ const NeedsAttention = ({
 
             <div className="attention-list">
 
-                {attentionItems.map(item => (
-                    <div
-                        key={item.id}
-                        className={`attention-row ${item.id}`}
-                    >
+                {attentionItems.map(item => {
 
-                        <span className="attention-label">
-                            {item.title}
-                        </span>
+                    if (item.path) {
+                        return (
+                            <Link
+                                key={item.id}
+                                to={item.path}
+                                className={`attention-row ${item.id}`}
+                            >
+                                <span className="attention-label">
+                                    {item.title}
+                                </span>
 
-                        <strong className="attention-number">
-                            {item.number}
-                        </strong>
+                                <strong className="attention-number">
+                                    {item.number}
+                                </strong>
+                            </Link>
+                        );
+                    }
 
-                    </div>
-                ))}
+                    return (
+                        <div
+                            key={item.id}
+                            className={`attention-row ${item.id}`}
+                        >
+                            <span className="attention-label">
+                                {item.title}
+                            </span>
+
+                            <strong className="attention-number">
+                                {item.number}
+                            </strong>
+                        </div>
+                    );
+                })}
 
             </div>
 
