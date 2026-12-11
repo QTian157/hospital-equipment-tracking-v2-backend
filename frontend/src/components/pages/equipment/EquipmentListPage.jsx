@@ -63,6 +63,16 @@ const EquipmentListPage = () =>{
         label: d.name
     }));
 
+    const roomOptions = rooms.map((r) => ({
+    value: r.id,
+    label: r.name
+    }));
+
+    const personOptions = people.map((p) => ({
+        value: p.id,
+        label: `${p.firstName} ${p.lastName} - ${p.departmentName}`
+    }));
+
 
     // Equipment data
     const [equipmentPage, setEquipmentPage] = useState(null);
@@ -73,6 +83,7 @@ const EquipmentListPage = () =>{
 
     const [data, setData] = useState({ ...initialData });
     const [query, setQuery] = useState({ ...initialQuery });
+    const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
     // Fetch equipment
     useEffect(() => {
@@ -213,6 +224,89 @@ const EquipmentListPage = () =>{
                                 selectList={availabilityOptions}
                             />
                         </FormItem>
+                        <Button
+                            id="advanced-filters"
+                            label={showAdvancedFilters ? "Hide Advanced Filters" : "Advanced Filters"}
+                            type="button"
+                            classes="secondary-button"
+                            handleClick={() => setShowAdvancedFilters((prev) => !prev)}
+                        />
+
+                        {showAdvancedFilters && (
+                        <div className="advanced-filters">
+
+                            <FormItem>
+                                <Select
+                                    id="category"
+                                    label="Category"
+                                    value={data.category}
+                                    handleSelected={handleDataChange}
+                                    selectList={equipmentCategoryOptions}
+                                />
+                            </FormItem>
+
+                            <FormItem>
+                                <Select
+                                    id="mobile"
+                                    label="Mobility"
+                                    value={data.mobile}
+                                    handleSelected={handleDataChange}
+                                    selectList={mobilityOptions}
+                                />
+                            </FormItem>
+
+                            <FormItem>
+                                <Select
+                                    id="currentRoomId"
+                                    label="Current Room"
+                                    value={data.currentRoomId}
+                                    handleSelected={handleDataChange}
+                                    selectList={roomOptions}
+                                />
+                            </FormItem>
+
+                            <FormItem>
+                                <Select
+                                    id="assignedPersonId"
+                                    label="Assigned Person"
+                                    value={data.assignedPersonId}
+                                    handleSelected={handleDataChange}
+                                    selectList={personOptions}
+                                />
+                            </FormItem>
+
+                            <FormItem>
+                                <Select
+                                    id="usageStatus"
+                                    label="Usage Status"
+                                    value={data.usageStatus}
+                                    handleSelected={handleDataChange}
+                                    selectList={usageStatusOptions}
+                                />
+                            </FormItem>
+
+                            <FormItem>
+                                <Select
+                                    id="cleaningStatus"
+                                    label="Cleaning Status"
+                                    value={data.cleaningStatus}
+                                    handleSelected={handleDataChange}
+                                    selectList={cleaningStatusOptions}
+                                />
+                            </FormItem>
+
+                            <FormItem>
+                                <Select
+                                    id="repairStatus"
+                                    label="Repair Status"
+                                    value={data.repairStatus}
+                                    handleSelected={handleDataChange}
+                                    selectList={repairStatusOptions}
+                                />
+                            </FormItem>
+
+                        </div>
+                    )}
 
                         <Button id="search" label='Search' type="submit" classes={'primary-button'} />
                         {/* Clear Filters / Reset Search */}
