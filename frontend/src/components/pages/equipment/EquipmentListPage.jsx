@@ -99,7 +99,7 @@ const EquipmentListPage = () =>{
         repairStatus: filteredRepairStatus || undefined
     });
 
-    const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+    const [showAdvancedFilters, setShowAdvancedFilters] = useState(Boolean(filteredCleaningStatus || filteredRepairStatus));
 
     // Fetch equipment
     useEffect(() => {
@@ -202,59 +202,100 @@ const EquipmentListPage = () =>{
 
     return (
         <main >
-            <div className="main-content">
-                <h1>
-                    Equipment Inventory
-                </h1>
+            <div className="main-content equipment-inventory">
+
+                <div className="inventory-header">
+
+                    <div>
+                        <p className="inventory-eyebrow">
+                            Inventory / 01
+                        </p>
+
+                        <h1>
+                            Equipment Inventory<span>.</span>
+                        </h1>
+
+                        <p className="inventory-subtitle">
+                            Find, locate and manage hospital equipment.
+                        </p>
+                    </div>
+    
+                    <Button
+                        id="add-equipment"
+                        label="+ Add Equipment"
+                        handleClick={handleGoToEquipmentAddPage}
+                        classes="primary-button"
+                    />
+
+                </div>
+
                 <div className="equipment-layout">
                     <form className="equip-form" onSubmit={handleSubmit}>
-                        <FormItem>
-                            <Input 
-                                id="keyword"
-                                label="Search Equipment"
-                                value={data.keyword}
-                                // ref={isAdded ? inputRef : null}
-                                required={false}
-                                handleChange={handleDataChange}
-                            />
-                        </FormItem>
-                        <FormItem>
-                        <Select
-                            id="departmentId"
-                            label="Owning Department"
-                            value={data.departmentId}
-                            required={false}
-                            handleSelected={handleDataChange}
-                            selectList={departmentOptions}
-                        />
-                        </FormItem>
-                        <FormItem>
-                            <Select 
-                                id="type"
-                                label="Equipment Type"
-                                value={data.type}
+                        <div className="basic-filters">
+                            <FormItem>
+                                <Input 
+                                    id="keyword"
+                                    label="Search Equipment"
+                                    value={data.keyword}
+                                    // ref={isAdded ? inputRef : null}
+                                    required={false}
+                                    handleChange={handleDataChange}
+                                />
+                            </FormItem>
+                            <FormItem>
+                            <Select
+                                id="departmentId"
+                                label="Owning Department"
+                                value={data.departmentId}
                                 required={false}
                                 handleSelected={handleDataChange}
-                                selectList={equipmentTypeOptions}
+                                selectList={departmentOptions}
                             />
-                        </FormItem>
-                        <FormItem>
-                            <Select 
-                                id="availability"
-                                label="Availability"
-                                value={data.availability}
-                                required={false}
-                                handleSelected={handleDataChange}
-                                selectList={availabilityOptions}
+                            </FormItem>
+                            <FormItem>
+                                <Select 
+                                    id="type"
+                                    label="Equipment Type"
+                                    value={data.type}
+                                    required={false}
+                                    handleSelected={handleDataChange}
+                                    selectList={equipmentTypeOptions}
+                                />
+                            </FormItem>
+                            <FormItem>
+                                <Select 
+                                    id="availability"
+                                    label="Availability"
+                                    value={data.availability}
+                                    required={false}
+                                    handleSelected={handleDataChange}
+                                    selectList={availabilityOptions}
+                                />
+                            </FormItem>
+                        </div>
+                        <div className="filter-actions">
+                            <Button
+                                id="advanced-filters"
+                                label={showAdvancedFilters ? "Hide Advanced Filters" : "Advanced Filters"}
+                                type="button"
+                                classes="secondary-button"
+                                handleClick={() => setShowAdvancedFilters((prev) => !prev)}
                             />
-                        </FormItem>
-                        <Button
-                            id="advanced-filters"
-                            label={showAdvancedFilters ? "Hide Advanced Filters" : "Advanced Filters"}
-                            type="button"
-                            classes="secondary-button"
-                            handleClick={() => setShowAdvancedFilters((prev) => !prev)}
-                        />
+
+                            <Button
+                                id="search"
+                                label="Search"
+                                type="submit"
+                                classes="primary-button"
+                            />
+
+                            <Button
+                                id="clear-filters"
+                                label="Clear Filters"
+                                handleClick={handleClear}
+                                classes="secondary-button"
+                            />
+                        </div>
 
                         {showAdvancedFilters && (
                         <div className="advanced-filters">
@@ -332,13 +373,9 @@ const EquipmentListPage = () =>{
                         </div>
                     )}
 
-                        <Button id="search" label='Search' type="submit" classes={'primary-button'} />
-                        {/* Clear Filters / Reset Search */}
-                        <Button id='clear-filters' label='Clear Filters' handleClick={handleClear} classes={'secondary-button'}/>
                     </form>
-                    <div>
-                        <Button id='add-equipment' label='Add Equipment' handleClick={handleGoToEquipmentAddPage} classes={'primary-button'}/>
-                    </div>
+
+  
                 </div>
                 <p>
                     {equipmentPage?.totalElements || 0} equipment found
@@ -349,7 +386,10 @@ const EquipmentListPage = () =>{
                         <p>No equipment found. Try another keyword.</p>
                     </div>
                 ) : (
-                    <EquipmentTable equipmentList={equipmentList} />
+                    <div className="equipment-table-container">
+                        <EquipmentTable equipmentList={equipmentList} />
+                    </div>
+
                 )}
                 {equipmentPage?.totalPages > 1 && (
                     <div className="equipment-pagination">

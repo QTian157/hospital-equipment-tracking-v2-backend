@@ -140,3 +140,20 @@ main {
         padding: 16px;
     }
 }
+
+/* Equipment Inventory Layout */
+
+#body-container:has(.equipment-inventory) {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.page-container:has(.equipment-inventory) {
+    min-height: 0;
+}
+
+main:has(.equipment-inventory) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
