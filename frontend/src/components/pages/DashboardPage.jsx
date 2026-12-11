@@ -6,6 +6,8 @@ import LoadingPage from './LoadingPage';
 
 import * as dashboardService from '@services/dashboardService';
 
+import LifecycleOverview from '../dashboard/LifecycleOverview';
+
 const DashboardPage = () => {
 
     const [dashboard, setDashboard] = useState(null);
@@ -45,7 +47,13 @@ const DashboardPage = () => {
         return <ErrorPage>{error}</ErrorPage>;
     }
 
-    const { equipmentSummary, readinessPercentage } = dashboard;
+    const {
+    equipmentSummary,
+    readinessPercentage,
+    usageCounts,
+    cleaningCounts,
+    repairCounts
+} = dashboard;
 
     return (
         <main className="dashboard-content">
@@ -53,6 +61,13 @@ const DashboardPage = () => {
             <EquipmentOverview
                 equipmentSummary={equipmentSummary}
                 readinessPercentage={readinessPercentage}
+            />
+
+            <LifecycleOverview
+                usageCounts={usageCounts}
+                cleaningCounts={cleaningCounts}
+                repairCounts={repairCounts}
+                total={equipmentSummary.total}
             />
 
         </main>
