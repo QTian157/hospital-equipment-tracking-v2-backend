@@ -8,6 +8,8 @@ import * as dashboardService from '@services/dashboardService';
 import EquipmentOverview from '../dashboard/EquipmentOverview';
 import LifecycleOverview from '../dashboard/LifecycleOverview';
 import EquipmentDistribution from '../dashboard/EquipmentDistribution';
+import NeedsAttention from '../dashboard/NeedsAttention';
+import RecentActivity from '../dashboard/RecentActivity';
 
 
 const DashboardPage = () => {
@@ -53,7 +55,8 @@ const {
     equipmentSummary, readinessPercentage,
     usageCounts, cleaningCounts, repairCounts,
     departmentCounts, typeCounts,
-    maintenanceSummary
+    maintenanceSummary,
+    recentActivities
 } = dashboard;
 
     return (
@@ -75,6 +78,14 @@ const {
                 counts={typeCounts}
                 total={equipmentSummary.total}
             />
+
+            <NeedsAttention
+                cleaningCounts={cleaningCounts}
+                repairCounts={repairCounts}
+                maintenanceSummary={maintenanceSummary}
+            />
+
+            <RecentActivity activities={recentActivities} />
 
         </main>
     );
