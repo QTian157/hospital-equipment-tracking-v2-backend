@@ -3,7 +3,7 @@ import LoadingPage from "../LoadingPage";
 import EquipmentTable from './EquipmentTable.jsx';
 import { useNavigate, useSearchParams} from 'react-router';
 
-import { useState} from 'react'
+import { useEffect, useState} from 'react'
 import Input from '../../forms/inputs/Input.jsx'
 import Select from '../../forms/inputs/Select.jsx'
 
@@ -12,30 +12,73 @@ import Button from "../../forms/inputs/Button.jsx";
 
 import FormItem from "../../forms/FormItem.jsx"
 
+import * as equipmentService from '@services/equipmentService';
 
 
-const initalData = {
+
+const initialData = {
     department:"",
     status: "",
 }
+
+const initialQuery = {
+    page: 0,
+    size: 20,
+    sortBy: "name",
+    sortDir: "asc"
+};
+
 const departmentList = departments.map((d)=>d.name)
 
-const EquipmentListPage = ({equipmentList, isLoading, equipListError}) =>{
+const EquipmentListPage = () =>{
 
     const navigate = useNavigate();
-    const handleGoToEquipmentAddPage = () =>{
-        navigate('/equipment/add')
-    }
+    const [searchParams, setSearchParams] = useSearchParams();
 
+    // Equipment data
+    const [equipmentPage, setEquipmentPage] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+ 
+    // Search and filters
     const [keyWord, setKeyWord] = useState("");
-    const [searchKeyWord, setSearchKeyWord] = useState("");
+    const [data, setData] = useState({ ...initialData });
+    const [query, setQuery] = useState({ ...initialQuery });
 
+    // Fetch equipment
+    useEffect(() => {
 
-    const [data, setData] = useState({...initalData});
+        const fetchEquipment = async () => {
+            setIsLoading(true);
+            setError(null);
+
+            try {
+                const data = await equipmentService.searchEquipment(query);
+
+                setEquipmentPage(data);
+
+            } catch (error) {
+                setError(
+                    error.response?.data?.message ||
+                    error.message
+                );
+
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchEquipment();
+
+    }, [query]);
+
+    // Navigation
+    const handleGoToEquipmentAddPage = () => {
+        navigate('/equipment/add');
+    };
+
 
     // search filter for dashboard
-    const [searchParams, setSearchParams] = useSearchParams();
-    const filteredStatus = data.status || searchParams.get("status") || "";
 
     const handleDataChange = (domEvent) => {
         const { id, value } = domEvent.target;
@@ -51,39 +94,37 @@ const EquipmentListPage = ({equipmentList, isLoading, equipListError}) =>{
 
     const handleSubmit = (domEvent)=>{
         domEvent.preventDefault();
-        setSearchKeyWord(keyWord)
+
+        setQuery((prevQuery) => ({
+            ...prevQuery,
+            keyword: keyWord.trim() || undefined,
+            page: 0
+        }));
+    }
+
+    const handleClear = ()=>{
+        setKeyWord("");
+        setData({...initalData});
+        setSearchParams({});
+        setQuery({ ...initialQuery });
     }
 
 
     if (isLoading) {
         return (<LoadingPage dataName={'equipmentList'}/>)
-    }else if (equipListError) {
+    }else if (error) {
         return (
         <ErrorPage>
-            {equipListError}
+            {error}
         </ErrorPage>
         )
     }
 
 
 
-    const filteredEquipmentList = equipmentList.filter(
-        (e) =>
-            (
-            e.name.toLowerCase().includes(searchKeyWord.toLowerCase()) ||
-            e.assetTag.toLowerCase().includes(searchKeyWord.toLowerCase()) ||
-            e.serialNumber.toLowerCase().includes(searchKeyWord.toLowerCase())
-            ) &&
-            String(e.department).includes(String(data.department)) &&
-            String(e.status).includes(String(filteredStatus)) 
-    );
+    const equipmentList = equipmentPage?.data || [];
 
-    const handleClear = ()=>{
-        setSearchKeyWord("");
-        setKeyWord("");
-        setData({...initalData});
-        setSearchParams({});
-    }
+
 
 
 
@@ -91,7 +132,7 @@ const EquipmentListPage = ({equipmentList, isLoading, equipListError}) =>{
         <main >
             <div className="main-content">
                 <h1>
-                    Equipment
+                    Equipment Inventory
                 </h1>
                 <div className="equipment-layout">
                     <form className="equip-form" onSubmit={handleSubmit}>
@@ -111,7 +152,7 @@ const EquipmentListPage = ({equipmentList, isLoading, equipListError}) =>{
                                 label="status"
                                 value={data.status}
                                 required={false}
-                                disabled={false}
+                                disabled={true}
                                 handleSelected={handleDataChange}
                                 selectList={statusList}
                             />
@@ -122,7 +163,7 @@ const EquipmentListPage = ({equipmentList, isLoading, equipListError}) =>{
                                 label="department"
                                 value={data.department}
                                 required={false}
-                                disabled={false}
+                                disabled={true}
                                 handleSelected={handleDataChange}
                                 selectList={departmentList}
                             />
@@ -136,12 +177,16 @@ const EquipmentListPage = ({equipmentList, isLoading, equipListError}) =>{
                         <Button id='add-equipment' label='Add Equipment' handleClick={handleGoToEquipmentAddPage} classes={'primary-button'}/>
                     </div>
                 </div>
-                {filteredEquipmentList.length === 0 ? (
+                <p>
+                    {equipmentPage?.totalElements || 0} equipment found
+                </p>
+
+                {equipmentList.length === 0 ? (
                     <div>
                         <p>No equipment found. Try another keyword.</p>
                     </div>
                 ) : (
-                    <EquipmentTable equipmentList={filteredEquipmentList}/>
+                    <EquipmentTable equipmentList={equipmentList} />
                 )}
             </div>
         </main>
