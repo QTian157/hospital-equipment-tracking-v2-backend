@@ -7,7 +7,18 @@ import { useEffect, useState} from 'react'
 import Input from '../../forms/inputs/Input.jsx'
 import Select from '../../forms/inputs/Select.jsx'
 
-import { departments, statusList} from '../../../mockData/equipmentOptions.js'
+import { useData } from "../../../context/DataContext.jsx";
+
+import {
+    equipmentTypeOptions,
+    equipmentCategoryOptions,
+    mobilityOptions,
+    availabilityOptions,
+    usageStatusOptions,
+    cleaningStatusOptions,
+    repairStatusOptions
+} from "../../../constants/equipmentOptions.js";
+
 import Button from "../../forms/inputs/Button.jsx";
 
 import FormItem from "../../forms/FormItem.jsx"
@@ -17,9 +28,18 @@ import * as equipmentService from '@services/equipmentService';
 
 
 const initialData = {
-    department:"",
-    status: "",
-}
+    keyword: "",
+    departmentId: "",
+    type: "",
+    availability: "",
+    category: "",
+    mobile: "",
+    currentRoomId: "",
+    assignedPersonId: "",
+    usageStatus: "",
+    cleaningStatus: "",
+    repairStatus: ""
+};
 
 const initialQuery = {
     page: 0,
@@ -28,12 +48,21 @@ const initialQuery = {
     sortDir: "asc"
 };
 
-const departmentList = departments.map((d)=>d.name)
+
 
 const EquipmentListPage = () =>{
 
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
+
+    // Reference data
+    const { departments, rooms, people } = useData();
+
+    const departmentOptions = departments.map((d) => ({
+        value: d.id,
+        label: d.name
+    }));
+
 
     // Equipment data
     const [equipmentPage, setEquipmentPage] = useState(null);
@@ -41,7 +70,7 @@ const EquipmentListPage = () =>{
     const [error, setError] = useState(null);
  
     // Search and filters
-    const [keyWord, setKeyWord] = useState("");
+
     const [data, setData] = useState({ ...initialData });
     const [query, setQuery] = useState({ ...initialQuery });
 
@@ -88,23 +117,31 @@ const EquipmentListPage = () =>{
         }));
     };
     
-    const handleSearch = (domEvent) =>{
-        setKeyWord(domEvent.target.value);
-    }
+
 
     const handleSubmit = (domEvent)=>{
         domEvent.preventDefault();
 
         setQuery((prevQuery) => ({
             ...prevQuery,
-            keyword: keyWord.trim() || undefined,
+            keyword: data.keyword.trim() || undefined,
+            departmentId: data.departmentId || undefined,
+            type: data.type || undefined,
+            availability: data.availability || undefined,
+            category: data.category || undefined,
+            mobile: data.mobile || undefined,
+            currentRoomId: data.currentRoomId || undefined,
+            assignedPersonId: data.assignedPersonId || undefined,
+            usageStatus: data.usageStatus || undefined,
+            cleaningStatus: data.cleaningStatus || undefined,
+            repairStatus: data.repairStatus || undefined,
             page: 0
         }));
     }
 
     const handleClear = ()=>{
-        setKeyWord("");
-        setData({...initalData});
+
+        setData({...initialData});
         setSearchParams({});
         setQuery({ ...initialQuery });
     }
@@ -138,34 +175,42 @@ const EquipmentListPage = () =>{
                     <form className="equip-form" onSubmit={handleSubmit}>
                         <FormItem>
                             <Input 
-                                id="search"
+                                id="keyword"
                                 label="Search Equipment"
-                                value={keyWord}
+                                value={data.keyword}
                                 // ref={isAdded ? inputRef : null}
                                 required={false}
-                                handleChange={handleSearch}
+                                handleChange={handleDataChange}
+                            />
+                        </FormItem>
+                        <FormItem>
+                        <Select
+                            id="departmentId"
+                            label="Owning Department"
+                            value={data.departmentId}
+                            required={false}
+                            handleSelected={handleDataChange}
+                            selectList={departmentOptions}
+                        />
+                        </FormItem>
+                        <FormItem>
+                            <Select 
+                                id="type"
+                                label="Equipment Type"
+                                value={data.type}
+                                required={false}
+                                handleSelected={handleDataChange}
+                                selectList={equipmentTypeOptions}
                             />
                         </FormItem>
                         <FormItem>
                             <Select 
-                                id="status"
-                                label="status"
-                                value={data.status}
+                                id="availability"
+                                label="Availability"
+                                value={data.availability}
                                 required={false}
-                                disabled={true}
                                 handleSelected={handleDataChange}
-                                selectList={statusList}
-                            />
-                        </FormItem>
-                        <FormItem>
-                            <Select 
-                                id="department"
-                                label="department"
-                                value={data.department}
-                                required={false}
-                                disabled={true}
-                                handleSelected={handleDataChange}
-                                selectList={departmentList}
+                                selectList={availabilityOptions}
                             />
                         </FormItem>
 

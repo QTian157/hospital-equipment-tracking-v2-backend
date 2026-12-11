@@ -12,7 +12,15 @@ const Select = ({id, label, handleSelected, ref, required, value, selectList, di
             >
                 <option value="">Select a {label}</option>
                 {selectList.map((e)=> {
-                    return (<option key={e} value={e} >{e}</option>)
+
+                    const optionValue = typeof e === "object" ? e.value : e;
+                    const optionLabel = typeof e === "object" ? e.label : e;
+
+                    return (
+                        <option key={optionValue} value={optionValue}>
+                            {optionLabel}
+                        </option>
+                    )
                 })}
             </select>
         </div>
