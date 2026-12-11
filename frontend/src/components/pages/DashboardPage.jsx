@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import DashboardCard from '../common/DashboardCard';
+import EquipmentOverview from '../dashboard/EquipmentOverview';
 import ErrorPage from './ErrorPage';
 import LoadingPage from './LoadingPage';
 
@@ -47,59 +47,13 @@ const DashboardPage = () => {
 
     const { equipmentSummary, readinessPercentage } = dashboard;
 
-    const summaryItems = [
-        {
-            id: 'total',
-            title: 'Total',
-            number: equipmentSummary.total
-        },
-        {
-            id: 'available',
-            title: 'Available',
-            number: equipmentSummary.available
-        },
-        {
-            id: 'inUse',
-            title: 'In Use',
-            number: equipmentSummary.inUse
-        },
-        {
-            id: 'unavailable',
-            title: 'Unavailable',
-            number: equipmentSummary.unavailable
-        }
-    ];
-
     return (
         <main className="dashboard-content">
 
-            <h1>Equipment Operations.</h1>
-
-            <p className="dashboard-subtitle">
-                Real-time readiness, lifecycle status,
-                and operational priorities.
-            </p>
-
-            <h2>Operational Readiness</h2>
-
-            <div>
-                {readinessPercentage.toFixed(1)}%
-            </div>
-
-            <p>
-                {equipmentSummary.available} of {equipmentSummary.total}
-                {' '}assets ready for use
-            </p>
-
-            <div className="dashboard-cards">
-                {summaryItems.map(item => (
-                    <DashboardCard
-                        key={item.id}
-                        title={item.title}
-                        number={item.number}
-                    />
-                ))}
-            </div>
+            <EquipmentOverview
+                equipmentSummary={equipmentSummary}
+                readinessPercentage={readinessPercentage}
+            />
 
         </main>
     );
