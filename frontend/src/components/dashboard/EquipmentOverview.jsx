@@ -11,25 +11,28 @@ const EquipmentOverview = ({
         {
             id: 'total',
             title: 'Total',
-            number: equipmentSummary.total
+            number: equipmentSummary.total,
+            path: '/equipmentList'
         },
         {
             id: 'available',
             title: 'Available',
-            number: equipmentSummary.available
+            number: equipmentSummary.available,
+            path: '/equipmentList?availability=AVAILABLE'
         },
         {
             id: 'inUse',
             title: 'In Use',
-            number: equipmentSummary.inUse
+            number: equipmentSummary.inUse,
+            path: '/equipmentList?availability=IN_USE'
         },
         {
             id: 'unavailable',
             title: 'Unavailable',
-            number: equipmentSummary.unavailable
+            number: equipmentSummary.unavailable,
+            path: '/equipmentList?availability=UNAVAILABLE'
         }
     ];
-
     const getPercentage = (number) => {
         return equipmentSummary.total === 0
             ? 0
@@ -80,6 +83,7 @@ const EquipmentOverview = ({
                             title={item.title}
                             number={item.number}
                             percentage={getPercentage(item.number)}
+                            path={item.path}
                         />
                     ))}
                 </div>

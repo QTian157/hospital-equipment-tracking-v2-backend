@@ -1,7 +1,9 @@
-const SummaryBar = ({ id, title, number, percentage }) => {
+import { Link } from 'react-router';
+
+const SummaryBar = ({ id, title, number, percentage, path }) => {
 
     return (
-        <div className="summary-column">
+        <Link to={path} className="summary-column">
 
             <div className="summary-bar-track">
 
@@ -20,7 +22,7 @@ const SummaryBar = ({ id, title, number, percentage }) => {
                 {title}
             </span>
 
-        </div>
+        </Link>
     );
 };
 

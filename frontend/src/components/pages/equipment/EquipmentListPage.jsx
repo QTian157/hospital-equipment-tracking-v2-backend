@@ -80,9 +80,25 @@ const EquipmentListPage = () =>{
     const [error, setError] = useState(null);
  
     // Search and filters
+    // Search filters from Dashboard
+    const filteredAvailability = searchParams.get("availability") || "";
+    const filteredCleaningStatus = searchParams.get("cleaningStatus") || "";
+    const filteredRepairStatus = searchParams.get("repairStatus") || "";
 
-    const [data, setData] = useState({ ...initialData });
-    const [query, setQuery] = useState({ ...initialQuery });
+    const [data, setData] = useState({
+        ...initialData,
+        availability: filteredAvailability,
+        cleaningStatus: filteredCleaningStatus,
+        repairStatus: filteredRepairStatus
+    });
+
+    const [query, setQuery] = useState({
+        ...initialQuery,
+        availability: filteredAvailability || undefined,
+        cleaningStatus: filteredCleaningStatus || undefined,
+        repairStatus: filteredRepairStatus || undefined
+    });
+
     const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
     // Fetch equipment
