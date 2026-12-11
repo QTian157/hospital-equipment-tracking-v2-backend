@@ -1,0 +1,160 @@
+/* 
+   Equipment Overview
+ */
+
+.equipment-overview {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 24px;
+    padding: 24px 0;
+    align-items: center;
+}
+
+.dashboard-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.overview-intro h1 {
+    font-size: 42px;
+    line-height: 1.05;
+    margin: 12px 0;
+}
+
+.overview-intro h1 span {
+    color: var(--primary-color);
+}
+
+.dashboard-subtitle {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #666;
+}
+
+
+/* 
+   Operational Readiness
+*/
+
+.operational-readiness {
+    margin-top: 24px;
+}
+
+.operational-readiness h2 {
+    font-family: var(--regular-font);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.readiness-percentage {
+    font-family: var(--title-font);
+    font-size: 72px;
+    line-height: 1.1;
+    color: var(--primary-color);
+}
+
+.operational-readiness p {
+    font-size: 13px;
+    color: #666;
+}
+
+
+/* 
+   Summary Bar Chart
+*/
+
+.summary-chart {
+    display: flex;
+    gap: 12px;
+    padding-top: 28px;
+}
+
+.summary-column {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.summary-bar-track {
+    height: 180px;
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 1px solid #d8d5cf;
+}
+
+.summary-bar {
+    position: relative;
+    width: 100%;
+}
+
+.summary-number {
+    position: absolute;
+    top: -24px;
+    left: 0;
+    width: 100%;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.summary-label {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+
+/* 
+   Summary Colors
+ */
+
+.summary-bar.total {
+    background-color: var(--primary-color);
+}
+
+.summary-bar.available,
+.legend-dot.available {
+    background-color: #A1B66C;
+}
+
+.summary-bar.inUse,
+.legend-dot.inUse {
+    background-color: #B8C5C8;
+}
+
+.summary-bar.unavailable,
+.legend-dot.unavailable {
+    background-color: #E4C4A6;
+}
+
+
+/* 
+   Summary Legend
+*/
+
+.summary-legend {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+
