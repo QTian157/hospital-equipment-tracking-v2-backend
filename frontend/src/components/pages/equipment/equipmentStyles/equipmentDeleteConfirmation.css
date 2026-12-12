@@ -14,7 +14,7 @@
 }
 
 .modal-content {
-    background-color: white;
+    background-color: var(--surface-color);
     width: 1000px;
     padding: 25px;
 
@@ -48,21 +48,22 @@
 }
 
 #confirm-delete-button {
-    background-color: #8b2e2e;
-    color: white;
-    border-color: #8b2e2e;
+    background-color: var(--danger-color);
+    color: var(--surface-color);
+    border-color: var(--danger-color);
 }
 
 #confirm-delete-button:hover {
-    background-color: #6f2424;
+    background-color: #922B21;
 }
 
 #confirm-cancel-button{
-    background-color: #2E8B57;
-    color:white;
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    border-color: var(--border-color);
 }
 #confirm-cancel-button:hover{
-    background-color: #39a869;
+    background-color: var(--background-color);
 }
 
 .delete-layout{
@@ -71,7 +72,7 @@
     gap: 10px;
     max-width: 1200px;
 }
-.delete-layout .equipment-iamge-delete img{
+.delete-layout .equipment-image-delete img{
     margin-left: 180px;
     width: 350px;
     height: 280px;
