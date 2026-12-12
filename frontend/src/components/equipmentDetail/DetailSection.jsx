@@ -8,7 +8,7 @@ const DetailSection = ({ title, items, children, classes = "" }) => {
             {items.map(({ label, value }) => (
                 <div className="detail-field" key={label}>
                     <span className="detail-label">{label}</span>
-                    <span className="detail-value">{value}</span>
+                    <div className="detail-value">{value}</div>
                 </div>
             ))}
 

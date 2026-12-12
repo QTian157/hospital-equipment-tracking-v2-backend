@@ -11,7 +11,9 @@ import equipmentImages from "../../../mockData/equipmentImages.js";
 import * as equipmentService from '@services/equipmentService';
 import { useAuth } from '@context/AuthContext';
 import StatusBadge from '../../statusBadge/StatusBadge.jsx';
-import DetailSection from './DetailSection.jsx';
+import DetailSection from '../../equipmentDetail/DetailSection.jsx';
+
+import EquipmentActions from '../../equipmentDetail/EquipmentActions.jsx';
 
 
 const EquipmentDetailPage = ()=>{
@@ -25,6 +27,8 @@ const EquipmentDetailPage = ()=>{
     const [equip, setEquip] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    const [selectedAction, setSelectedAction] = useState(null);
 
 
     const handleGoToEquipmentListPage = () => {
@@ -88,12 +92,6 @@ const EquipmentDetailPage = ()=>{
         { label: "Category", value: equip.category },
         { label: "Owning Department", value: equip.departmentName },
         { label: "Requires Cleaning", value: equip.requiresCleaning ? "Yes" : "No" }
-    ];
-
-    const lifecycleInfo = [
-        { label: "Usage", value: <StatusBadge status={equip.usageStatus} /> },
-        { label: "Cleaning", value: <StatusBadge status={equip.cleaningStatus} /> },
-        { label: "Repair", value: <StatusBadge status={equip.repairStatus} /> }
     ];
 
     const locationInfo = [
@@ -190,11 +188,41 @@ const EquipmentDetailPage = ()=>{
 
                         </div>
 
-                        <DetailSection
-                            title="Lifecycle & operations."
-                            items={lifecycleInfo}
-                            classes="equipment-lifecycle"
-                        />
+                        <section className="detail-section equipment-lifecycle">
+
+                            <h3>Lifecycle & operations.</h3>
+
+                            <div className="detail-field">
+                                <span className="detail-label">Usage</span>
+
+                                <StatusBadge status={equip.usageStatus} />
+
+                                <EquipmentActions
+                                    equip={equip}
+                                    type="usage"
+                                    onAction={setSelectedAction}
+                                />
+                            </div>
+
+                            <div className="detail-field">
+                                <span className="detail-label">Cleaning</span>
+
+                                <StatusBadge status={equip.cleaningStatus} />
+
+                                <EquipmentActions
+                                    equip={equip}
+                                    type="cleaning"
+                                    onAction={setSelectedAction}
+                                />
+                            </div>
+
+                            <div className="detail-field">
+                                <span className="detail-label">Repair</span>
+
+                                <StatusBadge status={equip.repairStatus} />
+                            </div>
+
+                        </section>
 
                     </div>
 
@@ -206,13 +234,25 @@ const EquipmentDetailPage = ()=>{
                             title="Current location."
                             items={locationInfo}
                             classes="equipment-location"
-                        />
+                        >
+                            <EquipmentActions
+                                equip={equip}
+                                type="movement"
+                                onAction={setSelectedAction}
+                            />
+                        </DetailSection>
 
                         <DetailSection
                             title="Responsibility."
                             items={assignmentInfo}
                             classes="equipment-assignment"
-                        />
+                        >
+                            <EquipmentActions
+                                equip={equip}
+                                type="assignment"
+                                onAction={setSelectedAction}
+                            />
+                        </DetailSection>
 
                     </div>
 
