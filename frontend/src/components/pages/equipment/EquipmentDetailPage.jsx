@@ -14,6 +14,7 @@ import StatusBadge from '../../statusBadge/StatusBadge.jsx';
 import DetailSection from '../../equipmentDetail/DetailSection.jsx';
 
 import EquipmentActions from '../../equipmentDetail/EquipmentActions.jsx';
+import EquipmentActionModal from '../../equipmentDetail/EquipmentActionModal.jsx';
 
 
 const EquipmentDetailPage = ()=>{
@@ -288,6 +289,16 @@ const EquipmentDetailPage = ()=>{
                     <EquipDeleteConfirmation
                         equip={equip}
                         setShowDeleteModal={setShowDeleteModal}
+                    />
+                )}
+                {/* Equipment Action Modal */}
+
+                {selectedAction && canEdit && (
+                    <EquipmentActionModal
+                        equip={equip}
+                        selectedAction={selectedAction}
+                        setSelectedAction={setSelectedAction}
+                        setEquip={setEquip}
                     />
                 )}
 
