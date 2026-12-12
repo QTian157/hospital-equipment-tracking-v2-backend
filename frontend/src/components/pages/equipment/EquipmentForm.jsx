@@ -3,14 +3,15 @@ import { useEffect, useRef, useState} from 'react';
 import InputErrorMessage from '../../forms/inputs/InputErrorMessage.jsx'
 import Button from '../../forms/inputs/Button.jsx'
 import Input from '../../forms/inputs/Input.jsx'
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 
 import Select from '../../forms/inputs/Select.jsx'
 import GoBack from '../../common/GoBack.jsx'
 
-import { departments, statusList, categories} from '../../../mockData/equipmentOptions.js'
-import MaintenanceForm from './MaintenanceForm.jsx'
-import equipmentImages from "../../../mockData/equipmentImages.js";
+import { useData } from '@context/DataContext';
+import * as equipmentService from '@services/equipmentService';
+import { equipmentTypeOptions, equipmentCategoryOptions} from "../../../constants/equipmentOptions.js";
+
 
 const initialData = {
     name: '',
@@ -18,10 +19,11 @@ const initialData = {
     serialNumber: '',
     type: '',
     category: '',
-    department: '',
-    room: '',
-    status: '',
     mobile: false,
+    requiresCleaning: true,
+    departmentId: '',
+    currentRoomId: '',
+    assignedPersonId: '',
 };
 
 const errorMessage ={
@@ -30,97 +32,65 @@ const errorMessage ={
     serialNumberRequired: 'Equipment Serial Number is required.',
     typeRequired: 'Equipment type is required.',
     categoryRequired: 'Equipment Category is required.',
-    departmentRequired: 'Equipment Department is required.',
-    roomRequired: 'Equipment Room is required.',
-    statusRequired: 'Equipment Status is required.',
+    departmentRequired: 'Owning Department is required.'
+
 }
 
-const initialMaintenanceData = {
-    maintenanceType: '',
-    scheduledDate: '',
-    completedDate: '',
-    performedBy: '',
-    description: '',
-};
-
-const departmentList = departments.map((d)=> d.name);
-const categoriesList = categories.map((c)=> c.name);
 
 
-const EquipmentForm = ({equip, equipmentList, setEquipmentList, mode, maintenanceRecords, setMaintenanceRecords})=> {
+
+const EquipmentForm = ({equip, mode})=> {
 
 
     // check for edit form or add form
     const isEditable = mode === "edit";
     const isAdded = mode === "add";
 
-    const {id} = useParams();
 
-    let equipData = {};
-    if (isEditable){
-        equipData = {...equip};
 
-    }
-    if (isAdded) {
-        equipData = {...initialData};
-    }
-    const [data, setData] = useState({...equipData})
+    const [data, setData] = useState(isEditable ? {...equip} : {...initialData});
+
     const [hasErrors, setHasErrors] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState(null);
 
-    const [maintenanceData, setMaintenanceData] = useState({...initialMaintenanceData});
+
 
     const inputRef = useRef(null);
     const navigate = useNavigate();
+    const { departments, rooms, people } = useData();
     
     useEffect(() => {
-        inputRef.current.focus();
+        inputRef.current?.focus();
     }, []);
 
-    const isValidForAdd = () => {
+    const isValidForEdit = () => {
         return (
             data.name.trim() !== '' &&
             data.assetTag.trim() !== '' &&
             data.serialNumber.trim() !== '' &&
-            data.type.trim() != ''&&
-            data.category.trim() != ''&&
-            data.department !=''&&
-            data.room != ''&&
-            data.status != ''
-
+            data.type !== '' &&
+            data.category !== ''
         );
     };
-
     
-    const isValidForEdit = () => {
+    const isValidForAdd = () => {
         return (
-            data.department !=''&&
-            data.room != ''&&
-            data.status != ''
+            isValidForEdit() &&
+            data.departmentId !== ''
+
         );
     };
-    
-
 
     const handleDataChange = (domEvent) => {
         const { id, value } = domEvent.target;
 
-        setData((prevData) => {
-            const updatedData = {
-                ...prevData,
-                [id]: value,
-            };
-
-            if (id === "department") {
-                updatedData.room = "";
-            }
-
-            if (id === "category") {
-                updatedData.type = "";
-            }
-
-            return updatedData;
-        });
+        setData((prevData) => ({
+            ...prevData,
+            [id]: value,
+        }));
     };
+
     const handleDataCheckboxChange = (domEvent) => {
         const { id, checked } = domEvent.target;
         setData((prevData) => ({
@@ -131,324 +101,261 @@ const EquipmentForm = ({equip, equipmentList, setEquipmentList, mode, maintenanc
 
 
     const handleGoToEquipmentListPage = (()=> {
-        navigate("/equipmentList")
+        navigate("/equipmentList");
     })
     const handleGoToEquipmentDetailPage =(() => {
-        navigate(`/equipment/details/${id}`)
+        navigate(`/equipment/details/${equip.id}`);
     })
 
-    const selectedDepartment = departments.find(
-    (department) => department.name === data.department
-    );
+    const departmentOptions = departments.map((d) => ({
+        value: d.id,
+        label: d.name
+    }));
 
- 
-    const roomList = selectedDepartment ? selectedDepartment.rooms : [];
+    const roomOptions = rooms.map((r) => ({
+        value: r.id,
+        label: `${r.departmentName} - ${r.name}`
+    }));
 
-    const selectedCategory = categories.find ((category)=> category.name === data.category);
-    const typeList = selectedCategory ? selectedCategory.types : [];
+    const personOptions = people
+        .filter((p) => p.active)
+        .map((p) => ({
+            value: p.id,
+            label: `${p.firstName} ${p.lastName}`
+        }));
     
-
-    // maintenace history is under Edit mode
-    const startMaintenance  = isEditable && equip.status !== "UNDER MAINTENANCE" && data.status === "UNDER MAINTENANCE";
-    const endMaintenance  = isEditable && equip.status === "UNDER MAINTENANCE" && data.status !== "UNDER MAINTENANCE";
-
-    useEffect(() => {
-        if (endMaintenance) {
-            const currentMaintenanceRecord = maintenanceRecords.find(
-                (record) =>
-                    String(record.equipmentId) === String(equip.id) &&
-                    record.status === "IN_PROGRESS"
-            );
-
-            if (currentMaintenanceRecord) {
-                setMaintenanceData({
-                    maintenanceType: currentMaintenanceRecord.maintenanceType,
-                    scheduledDate: currentMaintenanceRecord.scheduledDate,
-                    completedDate: "",
-                    performedBy: currentMaintenanceRecord.performedBy,
-                    description: currentMaintenanceRecord.description,
-                });
-            }
-        }
-    }, [endMaintenance, maintenanceRecords, equip]);
-
-    const isValidateMaintenace = () =>{
-        if(startMaintenance) {
-            return (
-                maintenanceData.maintenanceType !== "" &&
-                maintenanceData.scheduledDate !== "" &&
-                maintenanceData.performedBy.trim() !== ""
-            );
-        }
-        if (endMaintenance){
-            return(
-                maintenanceData.completedDate !== "" &&
-                maintenanceData.performedBy.trim() !== ""
-            );
-        }
-        return true;
-    }
-
-    
-    const handleSubmit =  (domEvent) => {
+    const handleSubmit = async (domEvent) => {
         domEvent.preventDefault();
-        if (isEditable) {
-            if (!isValidForEdit() || !isValidateMaintenace()) {
-                setHasErrors(true);
-            } else {
-                // edit equipment
-                const updatedEquipmentList=[...equipmentList].map((e) => e.id === data.id ?data : e);
-                setEquipmentList( updatedEquipmentList);
-                // maintenance starts
-                if (startMaintenance) {
-                    const idList = maintenanceRecords.map((r)=>r.id);
-                    const newRecordId = idList.length > 0 ? (Math.max(...idList) + 1): 1;
-                    const newMaintenanceRecord = {
-                        ...maintenanceData,
-                        id: newRecordId,
-                        equipmentId: equip.id,
-                        status: "IN_PROGRESS",
-                        completedDate: null,
-                        notes: ""
-                    }
-                    const updatedMaintenanceRecords = [
-                        ...maintenanceRecords,
-                        newMaintenanceRecord
-                    ];
-                    setMaintenanceRecords(updatedMaintenanceRecords);
-                }
-                if (endMaintenance) {
-                    const updatedMaintenanceRecords = maintenanceRecords.map((record) =>
-                        String(record.equipmentId) === String(equip.id) &&
-                        record.status === "IN_PROGRESS"
-                            ? {
-                                ...record,
-                                status: "COMPLETED",
-                                completedDate: maintenanceData.completedDate,
-                                performedBy: maintenanceData.performedBy,
-                                description: maintenanceData.description
-                            }
-                            : record
-                    );
 
-                    setMaintenanceRecords(updatedMaintenanceRecords);
-                }
-                navigate(`/equipment/details/${data.id}`);
-            }
-        }else {
-            if (!isValidForAdd()) {
-                setHasErrors(true);
-            } else {
-                // add equipment
-                const idList = [...equipmentList].map((e)=> e.id);
-                const newId = idList.length > 0 ? (Math.max(...idList) + 1) : 1;
-                const newEquipment = {
-                    ...data,
-                    id: newId
-                }
-
-
-                const updatedEquipmentList = [
-                    ...equipmentList,
-                    newEquipment 
-                ];
-                setEquipmentList(updatedEquipmentList);
-                navigate(`/equipment/details/${newId}`);
-            }
+        if (isEditable && !isValidForEdit()) {
+            setHasErrors(true);
+            return;
         }
-    }
 
+        if (isAdded && !isValidForAdd()) {
+            setHasErrors(true);
+            return;
+        }
+
+        setHasErrors(false);
+        setError(null);
+        setIsSubmitting(true);
+
+        const request = {
+            name: data.name.trim(),
+            assetTag: data.assetTag.trim(),
+            serialNumber: data.serialNumber.trim(),
+            type: data.type,
+            category: data.category
+        };
+
+        try {
+            if (isEditable) {
+
+                await equipmentService.updateEquipment(equip.id, request);
+
+                navigate(`/equipment/details/${equip.id}`);
+
+            } else {
+
+                const newEquipment = {
+                    ...request,
+                    mobile: data.mobile,
+                    requiresCleaning: data.requiresCleaning,
+                    departmentId: Number(data.departmentId),
+                    currentRoomId: data.currentRoomId ? Number(data.currentRoomId) : null,
+                    assignedPersonId: data.assignedPersonId ? Number(data.assignedPersonId) : null
+                };
+
+                const result = await equipmentService.createEquipment(newEquipment);
+
+                navigate(`/equipment/details/${result.id}`);
+            }
+
+        } catch (error) {
+            setError(error.response?.data?.message || error.message);
+
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
     return (
         <div className="equipForm-layout">
             <h2>{mode === "edit" ? "Edit Equipment" : "Add Equipment"}</h2>
-            <h3>Enter equipment information and current location</h3>
+            <h3>
+                {isEditable
+                    ? "Update equipment information"
+                    : "Enter equipment information and current location"}
+            </h3>
             
             <form 
                 className="equipment-form"
                 onSubmit={handleSubmit}
             >
                 <div className="form-info">
-                    <div className="basic-info">
-                    <h3> BASIC INFORMATION</h3>
-                        <FormItem>
-                            <Input 
-                                id="name"
-                                label="Equipment Name:"
-                                value={data.name}
-                                ref={isAdded ? inputRef : null}
-                                required={isEditable ? false : true}
-                                disabled={isEditable}
-                                handleChange={handleDataChange}
-                            />
-                            <InputErrorMessage
-                                hasError={mode ==="add" && hasErrors && data.name ===''}
-                                msg={errorMessage['equipmentNameRequired']}
-                            />
-
-                        </FormItem>
-
-                        <FormItem>
-                            <Input 
-                                id="assetTag"
-                                label="Asset Tag:"
-                                value={data.assetTag}
-                                required={isEditable ? false : true}
-                                disabled={isEditable}
-                                handleChange={handleDataChange}
-                            />
-                            <InputErrorMessage
-                                hasError={mode ==="add" && hasErrors && data.assetTag ===''}
-                                msg={errorMessage['assetTagRequired']}
-                            />
-                        </FormItem>
-                        
-                        <FormItem>
-                            <Input 
-                                id="serialNumber"
-                                label="Serial Number:"
-                                value={data.serialNumber}
-                                required={isEditable ? false : true}
-                                disabled={isEditable}
-                                handleChange={handleDataChange}
-                            />
-                            <InputErrorMessage
-                                hasError={mode ==="add" && hasErrors && data.serialNumber ===''}
-                                msg={errorMessage['serialNumberRequired']}
-                            />
-                        </FormItem>
-                        <FormItem>
-                            <Select 
-                                id="category"
-                                label="Category:"
-                                value={data.category}
-                                required={isEditable ? false : true}
-                                disabled={isEditable}
-                                handleSelected={handleDataChange}
-                                selectList={categoriesList}
-                            />
-                            <InputErrorMessage
-                                hasError={mode ==="add" && hasErrors && data.category ===''}
-                                msg={errorMessage['categoryRequired']}
-                            />
-                        </FormItem>
-                        <FormItem>
-                            <Select
-                                id="type"
-                                label="Type:"
-                                value={data.type}
-                                required={isEditable ? false : true}
-                                disabled={isEditable}
-                                handleSelected={handleDataChange}
-                                selectList={typeList}
-                            />
-                            <InputErrorMessage
-                                hasError={mode ==="add" && hasErrors && data.type ===''}
-                                msg={errorMessage['typeRequired']}
-                            />
-                        </FormItem>
-                        <FormItem>
-                            {isEditable ? (
-                                <>
-                                    <label>Mobility: </label>
-                                    <p>{data.mobile ? "Mobile" : "Fixed"}</p>
-                                </>
-                            ) : (
-                                <Input
-
-                                    id="mobile"
-                                    label="Mobile Equipment"
-                                    checked={data.mobile}
-                                    type="checkbox"
-                                    handleChange={handleDataCheckboxChange}
+                    <div className="form-primary">
+                        <div className="basic-info">
+                        <h3> Basic information.</h3>
+                            <FormItem classes="equipment-name-field">
+                                <Input 
+                                    id="name"
+                                    label="Equipment Name:"
+                                    value={data.name}
+                                    ref={inputRef}
+                                    required={true}
+            
+                                    handleChange={handleDataChange}
                                 />
-                            )}
-                        </FormItem>
-                    </div>
-                    <div className="location">
-
-                        <h3>CURRENT LOCATION</h3>
-                        <FormItem>
-                            <Select 
-                                id="department"
-                                label="Department:"
-                                ref={isEditable ? inputRef : null}
-                                required={true}
-                                handleSelected={handleDataChange}
-                                value={data.department}
-                                selectList={departmentList}
-                            />
-                            <InputErrorMessage
-                                hasError={hasErrors && data.department ===''}
-                                msg={errorMessage['departmentRequired']}
-                            />
-                        </FormItem>
-
-                        <FormItem>
-                            <Select 
-                                id="room"
-                                label="Room:"
-                                required={true}
-                                handleSelected={handleDataChange}
-                                value={data.room}
-                                selectList={roomList}
-                            />
-                            <InputErrorMessage
-                                hasError={hasErrors && data.room ===''}
-                                msg={errorMessage['roomRequired']}
-                            />
-                        </FormItem>
-                        <FormItem>
-                            <Select 
-                                id="status"
-                                label="Status"
-                                required={true}
-                                handleSelected={handleDataChange}
-                                value={data.status}
-                                selectList={statusList}
-                            />
-                            <InputErrorMessage
-                                hasError={hasErrors && data.status===''}
-                                msg={errorMessage['statusRequired']}
-                            />
-                        </FormItem>
-
-                    </div>
-                    <div className="image">
-                        {
-                            isEditable&&
-                            <img
-                                className="equipment-image-edit"
-                                src={equipmentImages[equip.type] || "/images/default-equipment.png"}
-                                alt={equip.name}
-                            />
-                        }
-                    </div>
-                    <div>
-                        {startMaintenance && (
-                            <div>
-                                <MaintenanceForm  
-                                    maintenanceData={maintenanceData} 
-                                    setMaintenanceData={setMaintenanceData} 
-                                    action="start"
-                                    hasErrors={hasErrors}
+                                <InputErrorMessage
+                                    hasError={hasErrors && data.name.trim() ===''}
+                                    msg={errorMessage['equipmentNameRequired']}
                                 />
-                            </div>
-                        )}
-                        {endMaintenance && (
-                            <div>
-                                <MaintenanceForm  
-                                    maintenanceData={maintenanceData} 
-                                    setMaintenanceData={setMaintenanceData} 
-                                    action="end"
-                                    hasErrors={hasErrors}
+
+                            </FormItem>
+
+                            <FormItem>
+                                <Input 
+                                    id="assetTag"
+                                    label="Asset Tag:"
+                                    value={data.assetTag}
+                                    required={true}
+                                    
+                                    handleChange={handleDataChange}
                                 />
+                                <InputErrorMessage
+                                    hasError={hasErrors && data.assetTag.trim() ===''}
+                                    msg={errorMessage['assetTagRequired']}
+                                />
+                            </FormItem>
+                            
+                            <FormItem>
+                                <Input 
+                                    id="serialNumber"
+                                    label="Serial Number:"
+                                    value={data.serialNumber}
+                                    required={true}
+                                    
+                                    handleChange={handleDataChange}
+                                />
+                                <InputErrorMessage
+                                    hasError={hasErrors && data.serialNumber.trim() ===''}
+                                    msg={errorMessage['serialNumberRequired']}
+                                />
+                            </FormItem>
+                            <FormItem>
+                                <Select 
+                                    id="category"
+                                    label="Category:"
+                                    value={data.category}
+                                    required={true}
+                                    
+                                    handleSelected={handleDataChange}
+                                    selectList={equipmentCategoryOptions}
+                                />
+                                <InputErrorMessage
+                                    hasError={hasErrors && data.category ===''}
+                                    msg={errorMessage['categoryRequired']}
+                                />
+                            </FormItem>
+                            <FormItem>
+                                <Select
+                                    id="type"
+                                    label="Type:"
+                                    value={data.type}
+                                    required={true}
+                                    
+                                    handleSelected={handleDataChange}
+                                    selectList={equipmentTypeOptions}
+                                />
+                                <InputErrorMessage
+                                    hasError={hasErrors && data.type ===''}
+                                    msg={errorMessage['typeRequired']}
+                                />
+                            </FormItem>
+    
+                        </div>
+                        {isAdded && (
+                            <div className="equipment-configuration">
+                                <h3>Equipment configuration.</h3>
+
+                                <FormItem>
+                                    <label>
+                                        <input
+                                            id="mobile"
+                                            type="checkbox"
+                                            checked={data.mobile}
+                                            onChange={handleDataCheckboxChange}
+                                        />
+                                        Mobile Equipment
+                                    </label>
+                                </FormItem>
+
+                                <FormItem>
+                                    <label>
+                                        <input
+                                            id="requiresCleaning"
+                                            type="checkbox"
+                                            checked={data.requiresCleaning}
+                                            onChange={handleDataCheckboxChange}
+                                        />
+                                        Requires Cleaning
+                                    </label>
+                                </FormItem>
                             </div>
                         )}
                     </div>
+                    {isAdded && (
+                        <div className="location">
+
+                            <h3>Location & responsibility.</h3>
+                            <FormItem>
+                                <Select 
+                                    id="departmentId"
+                                    label="Owning Department:"
+                                    
+                                    required={true}
+                                    handleSelected={handleDataChange}
+                                    value={data.departmentId}
+                                    selectList={departmentOptions}
+                                />
+                                <InputErrorMessage
+                                    hasError={hasErrors && data.departmentId ===''}
+                                    msg={errorMessage['departmentRequired']}
+                                />
+                            </FormItem>
+
+                            <FormItem>
+                                <Select 
+                                    id="currentRoomId"
+                                    label="Current Room:"
+                                    
+                                    handleSelected={handleDataChange}
+                                    value={data.currentRoomId}
+                                    selectList={roomOptions}
+                                />
+
+                            </FormItem>
+                            <FormItem>
+                                <Select
+                                    id="assignedPersonId"
+                                    label="Assigned Person:"
+                                    handleSelected={handleDataChange}
+                                    value={data.assignedPersonId}
+                                    selectList={personOptions}
+                                />
+                            </FormItem>
+
+                        </div>
+                    )}
+
                 </div>
-                <div className="form-operation">
-                    <Button id="submit" type="submit" label={isEditable ? "Save changes" : "Add Equipment"}/>
+                    {error && (
+                        <p className="form-error">{error}</p>
+                    )}
+                    
+                    <div className="form-operation">
+                    <Button id="submit" type="submit" label={isEditable ? "Save changes" : "Add Equipment"} disabled={isSubmitting}/>
                     {isEditable 
                         ? <GoBack text="Cancel Changes" handleClick={handleGoToEquipmentDetailPage} /> 
                         :<GoBack text="Cancel Changes" handleClick={handleGoToEquipmentListPage} />

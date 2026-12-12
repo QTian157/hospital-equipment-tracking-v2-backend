@@ -12,7 +12,8 @@
 
 .input label,
 .select h2{
-    color: #1F2937;
+    color: var(--text-color);
+    font-family: var(--regular-font);
     font-size: 18px;
     font-weight: 600;
     margin: 0;
@@ -22,15 +23,15 @@ input, select{
     height: 36px;
     padding: 0 10px;
     font-size: 16px;
-    border: 1px solid #D1D5DB;
-    border-radius: 4px;
-    background-color: white;
-    color: #1F2937;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--surface-color);
+    color: var(--text-color);
     margin-top: 9px;
 }
 
 .error {
-    color: #b03a2e;
+    color: var(--danger-color);
     font-size: 0.8rem;
     margin: 0;
 }

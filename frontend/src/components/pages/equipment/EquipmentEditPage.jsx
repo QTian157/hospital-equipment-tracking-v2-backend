@@ -5,53 +5,76 @@ import LoadingPage from '../LoadingPage'
 
 import EquipmentForm from './EquipmentForm.jsx'
 
+import { useEffect, useState } from 'react';
+import { useAuth } from '@context/AuthContext';
+import * as equipmentService from '@services/equipmentService';
 
-const EquipmentEditPage = ({equipmentList, isLoading, equipListError, setEquipmentList, maintenanceRecords, setMaintenanceRecords})=>{
+
+
+const EquipmentEditPage = ()=>{
 
     const {id} = useParams();
     const navigate = useNavigate();
+
+    const { canEdit } = useAuth();
+
+    const [equip, setEquip] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     const handleGoToEquipmentListPage = () => {
         navigate('/equipmentList');
     };
 
-    if (isLoading) {
-        return (<LoadingPage dataName={'equipmentEdit'}/>)
-    } else if (equipListError) {
-        return(
+    useEffect(() => {
+
+        const fetchEquipment = async () => {
+            setIsLoading(true);
+            setError(null);
+
+            try {
+                const result = await equipmentService.getEquipmentById(id);
+                setEquip(result);
+
+            } catch (error) {
+                setError(error.response?.data?.message || error.message);
+
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchEquipment();
+
+    }, [id]);
+
+    if (!canEdit) {
+        return (
             <ErrorPage>
-                {equipListError}
+                You do not have permission to edit equipment.
             </ErrorPage>
         )
-    } else {
-        // Edit and DetailPage are separate routes. 
-        // If I refresh the edit page or go directly to the edit URL, I still need the page to work.
-        const equip = equipmentList.find((e) => String(e.id) === id);
-        if (!equip) {
-            return(
-                <ErrorPage>
-                    <p>Sorry, that equipment does not exist!</p>
-                    <GoBack text={'View All Equipments'} handleClick={handleGoToEquipmentListPage} />
-                </ErrorPage>
-            )
-        }else {
-            return(
-                <main className="main-content">
-                    <h1>
-                        {equip.name}
-                    </h1>
-                    <EquipmentForm 
-                        equip={equip} 
-                        equipmentList={equipmentList} 
-                        setEquipmentList={setEquipmentList} 
-                        mode="edit" 
-                        maintenanceRecords={maintenanceRecords}
-                        setMaintenanceRecords={setMaintenanceRecords}
-                    />
-                </main>
-            )
-        }
     }
+
+    if (isLoading) {
+        return (<LoadingPage dataName={'equipmentEdit'}/>)
+    } 
+    if (error) {
+        return (
+            <ErrorPage>
+                {error}
+            </ErrorPage>
+        )
+    }
+    return (
+        <main className="main-content">
+            <EquipmentForm
+                key={equip.id}
+                equip={equip}
+                mode="edit"
+            />
+        </main>
+    )
 }
 
 export default EquipmentEditPage;

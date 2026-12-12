@@ -1,36 +1,171 @@
 .equipForm-layout{
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    max-width: 2000px;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
 }
 
-.form-info{
+/* Page Title */
+
+.equipForm-layout > h2 {
+    font-size: 36px;
+    margin: 0;
+}
+
+.equipForm-layout > h3 {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--muted-text-color);
+    margin: 0;
+}
+
+/* Form Layout */
+
+.equipment-form {
+    border-top: 1px solid var(--border-color);
+    padding-top: 24px;
+}
+
+.form-info {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 40px;
+    align-items: start;
+}
+
+.form-primary {
     display: flex;
-    gap: 150px;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 32px;
 }
 
+/* Basic Information */
 
+.basic-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.basic-info > h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.equipment-name-field {
+    grid-column: 1 / -1;
+}
+
+/* Input & Select */
 .equipment-form .input ,
-.equipment-form .select,
-.maintenance-form .input,
-.maintenance-form .select{
-    margin-top: 30px;
+.equipment-form .select{
+    margin-top: 0px;
 }
 
 .equipment-form .input input:not([type="checkbox"]),
-.equipment-form .select select,
-.maintenance-form .input input,
-.maintenance-form .select select{
-    width: 280px;
+.equipment-form .select select {
+    width: 100%;
+    height: 36px;
+    padding: 6px 10px;
+    box-sizing: border-box;
 }
 
-.equipment-form input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
+/* Equipment Configuration */
+.equipment-configuration {
+    border-top: 1px solid var(--border-color);
+    padding-top: 24px;
+}
+
+.equipment-configuration h3 {
     margin: 0;
-    margin-top: 9px;
+}
+.equipment-configuration label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Location & Responsibility */
+
+.equipment-form .location {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    border-left: 1px solid var(--border-color);
+    padding-left: 32px;
+}
+
+.equipment-form .location h3 {
+    margin: 0;
+}
+
+
+.equipment-form input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    background-color: var(--background-color);
+    color: var(--muted-text-color);
+}
+
+
+/* Disabled Fields */
+
+.equipment-form input:disabled,
+.equipment-form select:disabled {
+    background-color: var(--background-color);
+    color: var(--muted-text-color);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+
+/* Form Error */
+
+.form-error {
+    color: var(--danger-color);
+    margin-top: 20px;
+}
+
+/* Form Operation */
+/* Form Operation */
+
+.form-operation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
+}
+
+
+#submit-button{
+    background-color: var(--primary-color);
+    color: var(--surface-color);
+    border: 1px solid var(--primary-color);
+}
+#submit-button:hover{
+    background-color: var(--primary-color-hover);
+}
+
+#submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Maintenance Form - Existing Styles */
+
+.maintenance-form .input,
+.maintenance-form .select {
+    margin-top: 30px;
+}
+
+.maintenance-form .input input,
+.maintenance-form .select select {
+    width: 280px;
 }
 
 .maintenance-form h3 {
@@ -42,59 +177,3 @@
     white-space: nowrap;
 }
 
-.form-operation {
-    display: flex;
-    gap: 12px;
-    margin-top: 36px;
-}
-.equipment-image-edit{
-    width: 430px;
-    height: 360px;
-    object-fit: contain;
-    border: 1px solid #D1D5DB;
-    border-radius: 6px;
-}
-
-
-.equipment-form input:disabled,
-.equipment-form select:disabled {
-    background-color: #f3f4f6;
-    color: #6b7280;
-    cursor: not-allowed;
-    opacity: 1;
-}
-
-#submit-button{
-    background-color:#2E8B57;
-    color: white;
-    border: 1px solid #2E8B57;
-}
-#submit-button:hover{
-    background-color:#34a063;
-}
-
-@media (max-width: 1000px) {
-    .form-info {
-        gap: 40px;
-        flex-wrap: wrap;
-    }
-
-    .equipment-image-edit {
-        max-width: 100%;
-        height: auto;
-    }
-}
-
-@media (max-width: 800px) {
-    .form-info {
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .equipment-form .input input:not([type="checkbox"]),
-    .equipment-form .select select,
-    .maintenance-form .input input,
-    .maintenance-form .select select {
-        width: 100%;
-    }
-}

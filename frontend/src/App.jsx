@@ -193,31 +193,13 @@ function App() {
             />
             <Route 
               path="/equipment/details/:id/edit" 
-              element={
-                <EquipmentEditPage 
-                  equipmentList={equipmentList}
-                  isLoading={isLoading}
-                  equipListError={equipListError}
-                  setEquipmentList={setEquipmentList}
-                  maintenanceRecords={maintenanceRecords}
-                  setMaintenanceRecords={setMaintenanceRecords}
-                />
-                
-              } 
+              element={<EquipmentEditPage />} 
             
             />
 
             <Route 
               path="/equipment/add" 
-              element={
-                <EquipmentAddPage 
-                  equipmentList={equipmentList}
-                  isLoading={isLoading}
-                  equipListError={equipListError}
-                  setEquipmentList={setEquipmentList}
-                />
-                
-              } 
+              element={<EquipmentAddPage />} 
             
             />
             <Route path="*" element={<Navigate to="/" replace />} />

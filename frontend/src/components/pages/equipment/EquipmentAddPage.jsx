@@ -5,23 +5,38 @@ import LoadingPage from '../LoadingPage'
 
 import EquipmentForm from './EquipmentForm.jsx'
 
+import { useAuth } from '@context/AuthContext';
+import { useData } from '@context/DataContext';
 
-const EquipmentAddPage = ({equipmentList, isLoading,equipListError, setEquipmentList}) =>{
-    if (isLoading) {
-        return (<LoadingPage dataName="add equipment"/>)
-    } else if(equipListError) {
+
+const EquipmentAddPage = () =>{
+
+    const { canEdit } = useAuth();
+    const { isLoading, error } = useData();
+
+    if (!canEdit) {
         return (
             <ErrorPage>
-                {equipListError}
+                You do not have permission to add equipment.
             </ErrorPage>
         )
-    } else {
-        return (
-            <main className="main-content" >
-                <EquipmentForm equipmentList={equipmentList} setEquipmentList={setEquipmentList} mode="add" />
-            </main>
-        )
     }
+    if (isLoading) {
+        return (<LoadingPage dataName="add equipment"/>)
+    } 
+    if(error) {
+        return (
+            <ErrorPage>
+                {error}
+            </ErrorPage>
+        )
+    } 
+    return (
+        <main className="main-content" >
+            <EquipmentForm mode="add" />
+        </main>
+    )
+
 }
 
 export default EquipmentAddPage;
