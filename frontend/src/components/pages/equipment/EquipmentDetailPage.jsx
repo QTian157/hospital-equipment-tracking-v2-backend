@@ -16,6 +16,8 @@ import DetailSection from '../../equipmentDetail/DetailSection.jsx';
 import EquipmentActions from '../../equipmentDetail/EquipmentActions.jsx';
 import EquipmentActionModal from '../../equipmentDetail/EquipmentActionModal.jsx';
 
+import EquipmentHistory from '../../equipmentDetail/EquipmentHistory.jsx';
+
 
 const EquipmentDetailPage = ()=>{
 
@@ -277,9 +279,7 @@ const EquipmentDetailPage = ()=>{
 
                     </section>
 
-                    <section className="equipment-history">
-                        <h3>Equipment history.</h3>
-                    </section>
+                    <EquipmentHistory equip={equip} />
 
                 </div>
 
