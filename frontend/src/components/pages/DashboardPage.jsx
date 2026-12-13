@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import ErrorPage from './ErrorPage';
-import LoadingPage from './LoadingPage';
+import ErrorPage from '../common/ErrorPage';
+import LoadingPage from '../common/LoadingPage';
 
 import * as dashboardService from '@services/dashboardService';
 

@@ -1,9 +1,9 @@
 import { useNavigate, useParams } from 'react-router';
-import ErrorPage from '../ErrorPage';
+import ErrorPage from '../../common/ErrorPage';
 import GoBack from '../../common/GoBack';
-import LoadingPage from '../LoadingPage';
+import LoadingPage from '../../common/LoadingPage';
 import { useEffect, useState } from "react";
-import EquipDeleteConfirmation from './EquipDeleteConfirmation.jsx'
+import EquipDeleteConfirmation from '@components/equipmentDetail/EquipDeleteConfirmation.jsx';
 
 import Button from '../../forms/inputs/Button.jsx'
 import equipmentImages from "../../../mockData/equipmentImages.js";

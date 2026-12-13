@@ -1,16 +1,14 @@
 @import url('./styles/variables.css');
 @import url('./styles/global.css');
 
-
-
 @import url('./components/common/common.css');
 @import url('./components/forms/form.css');
 @import url('./components/layout/Layout.css');
 @import url('./components/pages/pages.css');
 @import url('./components/pages/equipment/equipmentStyles/equipmentList.css');
-@import url('./components/pages/equipment/equipmentStyles/equipmentTable.css');
-@import url('./components/pages/equipment/equipmentStyles/equipmentForm.css');
+@import url('./components/equipmentList/equipmentTable.css');
+@import url('./components/equipmentForm/equipmentForm.css');
 @import url('./components/pages/equipment/equipmentStyles/equipmentDetail.css');
-@import url('./components/pages/equipment/equipmentStyles/equipmentDeleteConfirmation.css');
+@import url('./components/equipmentDetail/equipmentDeleteConfirmation.css');
 @import url('./components/statusBadge/statusBadge.css')
 

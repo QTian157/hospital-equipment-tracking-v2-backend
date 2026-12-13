@@ -1,9 +1,9 @@
 import { useParams, useNavigate } from "react-router"
-import ErrorPage from '../ErrorPage'
+import ErrorPage from '../../common/ErrorPage'
 import GoBack from '../../common/GoBack'
-import LoadingPage from '../LoadingPage'
+import LoadingPage from '../../common/LoadingPage'
 
-import EquipmentForm from './EquipmentForm.jsx'
+import EquipmentForm from '@components/equipmentForm/EquipmentForm.jsx';
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@context/AuthContext';

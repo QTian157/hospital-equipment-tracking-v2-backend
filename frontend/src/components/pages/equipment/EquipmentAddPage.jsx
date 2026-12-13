@@ -1,9 +1,8 @@
 
-import ErrorPage from '../ErrorPage'
+import ErrorPage from '../../common/ErrorPage'
 
-import LoadingPage from '../LoadingPage'
-
-import EquipmentForm from './EquipmentForm.jsx'
+import LoadingPage from '../../common/LoadingPage'
+import EquipmentForm from '@components/equipmentForm/EquipmentForm.jsx';
 
 import { useAuth } from '@context/AuthContext';
 import { useData } from '@context/DataContext';

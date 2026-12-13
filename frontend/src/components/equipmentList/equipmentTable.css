@@ -23,3 +23,21 @@
 .equipment-table tbody tr:hover {
     background-color: #F7FAF8;
 }
+
+/*
+   Equipment Thumbnail
+*/
+
+.equipment-table-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.equipment-thumbnail {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 6px;
+    flex-shrink: 0;
+}

@@ -1,12 +1,12 @@
 import { useNavigate} from 'react-router';
 
-import Button from '../../forms/inputs/Button.jsx'
+import Button from '../forms/inputs/Button.jsx'
 
-import equipmentImages from "../../../mockData/equipmentImages.js";
+import equipmentImages from "../../mockData/equipmentImages.js";
 import { useState } from 'react';
 import * as equipmentService from '@services/equipmentService';
 
-import Modal from '../../common/Modal.jsx';
+import Modal from '../common/Modal.jsx';
 
 const EquipDeleteConfirmation = ({equip, setShowDeleteModal}) =>{
     const navigate = useNavigate();

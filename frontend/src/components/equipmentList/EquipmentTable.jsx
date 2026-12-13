@@ -1,4 +1,6 @@
-import EquipmentRow from '../pages/equipment/EquipmentRow.jsx'
+import EquipmentRow from "./EquipmentRow.jsx";
+
+
 const EquipmentTable = ({equipmentList})=>{
 
     return (

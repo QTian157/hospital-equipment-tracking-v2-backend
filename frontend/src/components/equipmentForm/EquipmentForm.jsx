@@ -1,16 +1,16 @@
-import FormItem from "../../forms/FormItem.jsx"
+import FormItem from "../forms/FormItem.jsx"
 import { useEffect, useRef, useState} from 'react';
-import InputErrorMessage from '../../forms/inputs/InputErrorMessage.jsx'
-import Button from '../../forms/inputs/Button.jsx'
-import Input from '../../forms/inputs/Input.jsx'
+import InputErrorMessage from '../forms/inputs/InputErrorMessage.jsx'
+import Button from '../forms/inputs/Button.jsx'
+import Input from '../forms/inputs/Input.jsx'
 import { useNavigate } from "react-router";
 
-import Select from '../../forms/inputs/Select.jsx'
-import GoBack from '../../common/GoBack.jsx'
+import Select from '../forms/inputs/Select.jsx'
+import GoBack from '../common/GoBack.jsx'
 
 import { useData } from '@context/DataContext';
 import * as equipmentService from '@services/equipmentService';
-import { equipmentTypeOptions, equipmentCategoryOptions} from "../../../constants/equipmentOptions.js";
+import { equipmentTypeOptions, equipmentCategoryOptions} from "../../constants/equipmentOptions.js";
 
 
 const initialData = {

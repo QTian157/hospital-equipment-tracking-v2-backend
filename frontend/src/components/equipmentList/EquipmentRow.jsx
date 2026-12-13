@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import StatusBadge from "../../statusBadge/StatusBadge.jsx"
+import StatusBadge from "../statusBadge/StatusBadge.jsx"
+import equipmentImages from "../../mockData/equipmentImages.js";
 
 const EquipmentRow = ({equip})=>{
 
@@ -12,8 +13,18 @@ const EquipmentRow = ({equip})=>{
     return (
         <tr>
             <td>
-                <div>{equip.name}</div>
-                <div>{equip.assetTag}</div>
+                <div className="equipment-table-item">
+                    <img
+                        className="equipment-thumbnail"
+                        src={equipmentImages[equip.type] || "/images/default-equipment.png"}
+                        alt={equip.name}
+                    />
+
+                    <div>
+                        <div>{equip.name}</div>
+                        <div>{equip.assetTag}</div>
+                    </div>
+                </div>
             </td>
             <td>{equip.departmentName}</td>
             <td>

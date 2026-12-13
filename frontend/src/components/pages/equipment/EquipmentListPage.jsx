@@ -1,6 +1,6 @@
-import ErrorPage from "../ErrorPage";
-import LoadingPage from "../LoadingPage";
-import EquipmentTable from './EquipmentTable.jsx';
+import ErrorPage from "../../common/ErrorPage";
+import LoadingPage from "../../common/LoadingPage";
+import EquipmentTable from '@components/equipmentList/EquipmentTable.jsx';
 import { useNavigate, useSearchParams} from 'react-router';
 
 import { useEffect, useState} from 'react'

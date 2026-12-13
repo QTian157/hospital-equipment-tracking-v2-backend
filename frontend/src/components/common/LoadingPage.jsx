@@ -1,4 +1,4 @@
-import Spinner from '../common/Spinner.jsx'
+import Spinner from './Spinner.jsx'
 
 const LoadingPage = ({dataName}) =>{
     let data = dataName || "data";
