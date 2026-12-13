@@ -3,9 +3,7 @@ import { useState, useEffect } from "react";
 
 import Modal from "../common/Modal";
 import Button from "../forms/inputs/Button";
-import Input from "../forms/inputs/Input";
-import Select from "../forms/inputs/Select";
-import FormItem from "../forms/FormItem";
+import MaintenanceForm from "./MaintenanceForm.jsx";
 
 import { useData } from "@context/DataContext";
 import * as maintenanceService from "@services/maintenanceService";
@@ -19,12 +17,6 @@ const initialData = {
     notes: ""
 };
 
-const maintenanceTypeOptions = [
-    "CALIBRATION",
-    "CORRECTIVE",
-    "INSPECTION",
-    "PREVENTIVE"
-];
 
 
 const MaintenanceFormModal = ({
@@ -43,6 +35,7 @@ const MaintenanceFormModal = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState(null);
     const [loadError, setLoadError] = useState(null);
+    const [hasErrors, setHasErrors] = useState(false);
 
 
     // Select options
@@ -91,18 +84,6 @@ const MaintenanceFormModal = ({
     }, [isEdit, selectedAction]);
 
 
-    // Handle form changes
-
-    const handleDataChange = (domEvent) => {
-
-        const { id, value } = domEvent.target;
-
-        setData(prevData => ({
-            ...prevData,
-            [id]: value
-        }));
-
-    };
 
 
     // Validation
@@ -125,10 +106,12 @@ const MaintenanceFormModal = ({
         domEvent.preventDefault();
 
         if (!isValid()) {
-            setError("Please complete all required fields.");
+            setHasErrors(true);
+            setError(null);
             return;
         }
 
+        setHasErrors(false);
         setError(null);
         setIsSubmitting(true);
 
@@ -195,56 +178,12 @@ const MaintenanceFormModal = ({
                     onSubmit={handleSubmit}
                 >
 
-                    <FormItem>
-                        <Select
-                            id="maintenanceType"
-                            label="Maintenance Type"
-                            value={data.maintenanceType}
-                            required={true}
-                            handleSelected={handleDataChange}
-                            selectList={maintenanceTypeOptions}
-                        />
-                    </FormItem>
-
-                    <FormItem>
-                        <Select
-                            id="requestedByPersonId"
-                            label="Requested By"
-                            value={data.requestedByPersonId}
-                            required={true}
-                            handleSelected={handleDataChange}
-                            selectList={personOptions}
-                        />
-                    </FormItem>
-
-                    <FormItem>
-                        <Input
-                            id="scheduledAt"
-                            label="Scheduled At"
-                            type="datetime-local"
-                            value={data.scheduledAt}
-                            required={true}
-                            handleChange={handleDataChange}
-                        />
-                    </FormItem>
-
-                    <FormItem>
-                        <Input
-                            id="description"
-                            label="Description"
-                            value={data.description}
-                            handleChange={handleDataChange}
-                        />
-                    </FormItem>
-
-                    <FormItem>
-                        <Input
-                            id="notes"
-                            label="Notes"
-                            value={data.notes}
-                            handleChange={handleDataChange}
-                        />
-                    </FormItem>
+                    <MaintenanceForm
+                        maintenanceData={data}
+                        setMaintenanceData={setData}
+                        personOptions={personOptions}
+                        hasErrors={hasErrors}
+                    />
 
                     {error && (
                         <p className="form-error">{error}</p>

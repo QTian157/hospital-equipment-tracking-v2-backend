@@ -27,8 +27,6 @@ const actionOptions = {
         label: "Delete Maintenance"
     }
 };
-
-
 const MaintenanceActionModal = ({
     selectedAction,
     setSelectedAction,

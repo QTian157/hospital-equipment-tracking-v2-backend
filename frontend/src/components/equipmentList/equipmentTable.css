@@ -41,3 +41,14 @@
     border-radius: 6px;
     flex-shrink: 0;
 }
+
+.lifecycle-statuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.equipment-table .status-badge {
+    font-size: 12px;
+    white-space: nowrap;
+}
