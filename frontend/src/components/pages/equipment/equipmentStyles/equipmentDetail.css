@@ -356,3 +356,36 @@
     gap: 8px;
     margin-top: 10px;
 }
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .equipment-detail-upper {
+        gap: 24px;
+    }
+
+    .equipment-detail-sidebar {
+        padding-left: 24px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .equipment-detail-upper,
+    .equipment-detail-lower {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .equipment-detail-sidebar {
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .detail-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .detail-buttons {
+        flex-wrap: wrap;
+    }
+}

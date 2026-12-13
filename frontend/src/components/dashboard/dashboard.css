@@ -548,3 +548,19 @@
         box-sizing: border-box;
     }
 }
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .equipment-overview {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .equipment-overview {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
