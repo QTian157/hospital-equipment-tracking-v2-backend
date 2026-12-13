@@ -17,6 +17,7 @@ import EquipmentActions from '../../equipmentDetail/EquipmentActions.jsx';
 import EquipmentActionModal from '../../equipmentDetail/EquipmentActionModal.jsx';
 
 import EquipmentHistory from '../../equipmentDetail/EquipmentHistory.jsx';
+import MaintenanceRecordList from "../../equipmentDetail/MaintenanceRecordList";
 
 
 const EquipmentDetailPage = ()=>{
@@ -107,10 +108,6 @@ const EquipmentDetailPage = ()=>{
         { label: "Assigned At", value: equip.assignedAt || "—" }
     ];
 
-    const maintenanceInfo = [
-        { label: "Last Maintenance", value: equip.lastMaintenanceAt || "—" },
-        { label: "Next Scheduled", value: equip.nextScheduledAt || "—" }
-    ];
 
     return (
         <main>
@@ -265,19 +262,12 @@ const EquipmentDetailPage = ()=>{
 
                 <div className="equipment-detail-lower">
 
-                    <section className="equipment-maintenance">
-
-                        <DetailSection
-                            title="Maintenance."
-                            items={maintenanceInfo}
-                            classes="maintenance-summary"
-                        />
-
-                        <div className="maintenance-history">
-                            {/* Maintenance Records in the future */}
-                        </div>
-
-                    </section>
+                    <MaintenanceRecordList
+                        equip={equip}
+                        setEquip={setEquip}
+                        canEdit={canEdit}
+                        canDelete={canDelete}
+                    />
 
                     <EquipmentHistory equip={equip} />
 

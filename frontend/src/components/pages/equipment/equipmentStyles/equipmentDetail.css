@@ -288,3 +288,71 @@
     color: var(--muted-text-color);
     padding: 16px 0;
 }
+
+/* Maintenance */
+
+.equipment-maintenance {
+    min-width: 0;
+}
+.maintenance-history {
+    margin-top: 16px;
+}
+
+.maintenance-history-header,
+.maintenance-record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.maintenance-history-header {
+    margin-bottom: 12px;
+}
+.maintenance-history-header h4,
+.maintenance-record-header h4 {
+    margin: 0;
+}
+.maintenance-record {
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+    flex-shrink: 0;
+}
+.maintenance-record:first-child {
+    padding-top: 0;
+}
+.maintenance-record:last-child {
+    border-bottom: none;
+}
+.maintenance-record-header {
+    margin-bottom: 8px;
+}
+.maintenance-record p {
+    margin: 4px 0;
+    font-size: 13px;
+}
+
+.maintenance-record-actions:not(:empty) {
+    margin-top: 10px;
+}
+
+.history-timeline,
+.maintenance-record-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 12px;
+}
+
+.history-timeline {
+    padding-left: 6px;
+}
+
+.maintenance-record-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}

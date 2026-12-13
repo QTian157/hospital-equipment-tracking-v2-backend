@@ -99,10 +99,53 @@ const EquipmentActionModal = ({
 
         try {
 
-            const data = await equipmentService[selectedAction.id](
-                equip.id,
-                request
-            );
+            let data;
+
+            switch (selectedAction.id) {
+
+                case "startUse":
+                    data = await equipmentService.startUse(equip.id, request);
+                    break;
+
+                case "endUse":
+                    data = await equipmentService.endUse(equip.id, request);
+                    break;
+
+                case "reportContamination":
+                    data = await equipmentService.reportContamination(equip.id, request);
+                    break;
+
+                case "startCleaning":
+                    data = await equipmentService.startCleaning(equip.id, request);
+                    break;
+
+                case "completeCleaning":
+                    data = await equipmentService.completeCleaning(equip.id, request);
+                    break;
+
+                case "cancelCleaning":
+                    data = await equipmentService.cancelCleaning(equip.id, request);
+                    break;
+
+                case "moveEquipment":
+                    data = await equipmentService.moveEquipment(equip.id, request);
+                    break;
+
+                case "assignEquipment":
+                    data = await equipmentService.assignEquipment(equip.id, request);
+                    break;
+
+                case "reassignEquipment":
+                    data = await equipmentService.reassignEquipment(equip.id, request);
+                    break;
+
+                case "unassignEquipment":
+                    data = await equipmentService.unassignEquipment(equip.id, request);
+                    break;
+
+                default:
+                    throw new Error("Invalid equipment action.");
+            }
 
             setEquip(data);
             setSelectedAction(null);
