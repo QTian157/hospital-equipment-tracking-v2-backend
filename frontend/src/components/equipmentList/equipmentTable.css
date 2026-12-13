@@ -1,0 +1,54 @@
+
+.equipment-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.equipment-table thead {
+    background-color: #F3F6F4;
+}
+
+.equipment-table th,
+.equipment-table td  {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.equipment-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.equipment-table tbody tr:hover {
+    background-color: #F7FAF8;
+}
+
+/*
+   Equipment Thumbnail
+*/
+
+.equipment-table-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.equipment-thumbnail {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.lifecycle-statuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.equipment-table .status-badge {
+    font-size: 12px;
+    white-space: nowrap;
+}

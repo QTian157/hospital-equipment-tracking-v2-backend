@@ -1,0 +1,159 @@
+
+/* Application Layout */
+
+#body-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-container {
+    flex: 1;
+    display: flex;
+    width: 100%;
+    width: 100%;
+    margin: 0 auto;
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+}
+
+.main-content {
+    padding: 32px;
+}
+
+/* Header */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-lg);
+
+    background-color: var(--background-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 20px 32px;
+}
+
+/* Brand */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-md);
+}
+
+.brand-name {
+    font-family: var(--title-font);
+    font-size: 1.75rem;
+    color: var(--heading-color);
+    font-weight: 600;
+}
+
+.brand-subtitle {
+    font-size: 0.85rem;
+    color: var(--muted-text-color);
+}
+
+/* Navigation */
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-lg);
+
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-menu .link {
+    display: block;
+    color: var(--muted-text-color);
+    font-size: 1rem;
+    padding: 8px 0;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-menu .link:hover,
+.nav-menu .active-link {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+/* User Account */
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+}
+
+.user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+
+    background-color: var(--primary-color);
+    color: var(--surface-color);
+    font-weight: 600;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.user-role {
+    font-size: 0.75rem;
+    color: var(--muted-text-color);
+}
+
+/* Footer */
+
+.app-footer {
+    border-top: 1px solid var(--border-color);
+    background-color: var(--background-color);
+    color: var(--muted-text-color);
+    padding: 16px 32px;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 900px) {
+    .app-header {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+
+    .main-content {
+        padding: 16px;
+    }
+}
+
+/* Equipment Inventory Layout */
+
+#body-container:has(.equipment-inventory) {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.page-container:has(.equipment-inventory) {
+    min-height: 0;
+}
+
+main:has(.equipment-inventory) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}

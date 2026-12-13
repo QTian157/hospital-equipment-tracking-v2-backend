@@ -1,0 +1,231 @@
+/* =========================
+   Authentication Layout
+   ========================= */
+
+.auth-page {
+    display: grid;
+    grid-template-columns: 41% 59%;
+    min-height: 100vh;
+    background-color: #f8f5f0;
+    color: #182027;
+}
+
+/* =========================
+   Left Visual Panel
+   ========================= */
+
+.auth-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 48px;
+    background-color: #e8e2d6;
+    background-image:
+        url('/images/hospital-interior-2.png');
+    background-size: cover;
+    background-position: center;
+}
+
+.auth-brand {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #182027;
+}
+
+.auth-intro {
+    margin-top: 100px;
+    max-width: 340px;
+}
+
+.auth-intro h1 {
+    margin: 0 0 24px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(36px, 3.5vw, 56px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+    color: #30391c;
+}
+
+.auth-intro p {
+    max-width: 300px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #52606b;
+}
+
+/* =========================
+   Right Form Panel
+   ========================= */
+
+.auth-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 48px;
+}
+
+.auth-form-container {
+    width: 100%;
+    max-width: 480px;
+}
+
+.auth-form-container h1 {
+    margin: 0 0 12px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    color: #182027;
+}
+
+.auth-subtitle {
+    margin: 0 0 36px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #52606b;
+}
+
+/* =========================
+   Form Fields
+   ========================= */
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.auth-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #182027;
+}
+
+.auth-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #d6d2ca;
+    border-radius: 6px;
+    background-color: transparent;
+    color: #182027;
+    font: inherit;
+    transition: border-color 0.2s;
+}
+
+.auth-field input::placeholder {
+    color: #78818a;
+}
+
+.auth-field input:focus {
+    outline: 2px solid rgba(88, 113, 28, 0.15);
+    border-color: #58711c;
+}
+
+.auth-hint {
+    font-size: 12px;
+    color: #69747d;
+}
+
+/* =========================
+   Submit Button
+   ========================= */
+
+.auth-submit-button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #58711c;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.auth-submit-button:hover:not(:disabled) {
+    background-color: #465b16;
+}
+
+.auth-submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================
+   Feedback & Navigation
+   ========================= */
+
+.auth-error {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #e5c2bd;
+    border-radius: 6px;
+    background-color: #fdf0ee;
+    color: #a12c25;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.auth-footer {
+    margin: 28px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: #52606b;
+}
+
+.auth-footer a {
+    margin-left: 4px;
+    color: #58711c;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   Responsive Layout
+   ========================= */
+
+@media (max-width: 768px) {
+    .auth-page {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-visual {
+        padding: 24px 28px;
+        min-height: 220px;
+    }
+
+    .auth-intro {
+        margin-top: 32px;
+    }
+
+    .auth-intro h1 {
+        font-size: 36px;
+    }
+
+    .auth-content {
+        padding: 40px 24px;
+    }
+
+    .auth-form-container h1 {
+        font-size: 36px;
+    }
+}

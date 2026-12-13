@@ -1,0 +1,73 @@
+
+html {
+    font-size: var(--default-font-size);
+    box-sizing: border-box;
+}
+
+*,
+*:before,
+*:after {
+    box-sizing: inherit;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: var(--regular-font);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+h1,
+h2 {
+    font-family: var(--title-font);
+    color: var(--heading-color);
+    font-weight: 400;
+}
+
+h3 {
+    font-family: var(--regular-font);
+    color: var(--heading-color);
+    font-weight: 600;
+}
+
+h1 {
+    font-size: 2rem;
+}
+
+h2 {
+    font-size: 1.5rem;
+}
+
+h3 {
+    font-size: 1.125rem;
+}
+
+p {
+    margin: 6px 0;
+}
+
+strong {
+    font-weight: 700;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--primary-color-hover);
+}
